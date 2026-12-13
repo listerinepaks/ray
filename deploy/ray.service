@@ -1,0 +1,32 @@
+# Ray Gunicorn. One worker, two threads.
+# Install and rollback: README production section.
+# supervisorctl/supervisord.conf is the rollback. It is not included unless
+# symlinked back into /etc/supervisor/conf.d/. Do not link it while this unit
+# is active; both bind unix:/opt/ray/run/django.sock.
+
+[Unit]
+Description=Ray Gunicorn
+After=network.target
+
+[Service]
+Type=notify
+User=deploy
+Group=www-data
+UMask=0007
+WorkingDirectory=/opt/ray
+EnvironmentFile=/opt/ray/.env
+Environment=PYTHONPATH=/opt/ray
+Environment=DJANGO_SETTINGS_MODULE=config.settings
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/ray/venv/bin/gunicorn config.wsgi:application --bind unix:/opt/ray/run/django.sock --workers 1 --threads 2 --log-level info --timeout 120 --max-requests 1000 --max-requests-jitter 50 --graceful-timeout 30 --keep-alive 5 --worker-class gthread --worker-connections 1000
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+# Above --graceful-timeout so the master can finish the worker before systemd kills the cgroup.
+TimeoutStopSec=40
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -74,7 +74,7 @@ Moment responses include `my_access` (`view`, `comment`, `edit`, or `null`) for 
 
 ## Production — `ray.wright5.us`
 
-Deploy tree assumed: **`/opt/ray`** (adjust paths in `nginx/nginx-production.conf` and `supervisorctl/supervisord.conf` if yours differ).
+Deploy tree assumed: **`/opt/ray`**. Gunicorn runs from **`deploy/ray.service`** (systemd, one worker, two threads). The virtualenv on the server is **`/opt/ray/venv`**. Local development above uses `.venv`; production commands and the unit use `venv`. `supervisorctl/supervisord.conf` is the previous two-worker process. It is not loaded: the symlink into Supervisor's include directory was removed.
 
 ### One-time server setup
 
@@ -91,8 +91,8 @@ Deploy tree assumed: **`/opt/ray`** (adjust paths in `nginx/nginx-production.con
 
    ```bash
    cd /opt/ray
-   python3.12 -m venv .venv
-   source .venv/bin/activate
+   python3.12 -m venv venv
+   source venv/bin/activate
    pip install -U pip
    pip install -e ".[prod]"
    ```
@@ -115,7 +115,7 @@ Deploy tree assumed: **`/opt/ray`** (adjust paths in `nginx/nginx-production.con
    - **`/api/`**, **`/admin/`** → Gunicorn via unix socket.
    - **`/static/`**, **`/media/`** → Django `collectstatic` output and user uploads when using local filesystem media.
 
-7. **Gunicorn**: Edit `supervisorctl/supervisord.conf` so **`command=`** points at your venv’s `gunicorn` (e.g. `/opt/ray/.venv/bin/gunicorn`), **`user=`** matches the account that owns `/opt/ray`, and **`directory=`** is `/opt/ray`. Install the `[program:gunicorn]` section, then `supervisorctl reread && supervisorctl update && supervisorctl start ray:gunicorn`.
+7. **Gunicorn**: Install the systemd unit (see **Install systemd** below) and start `ray.service`. The unit runs `/opt/ray/venv/bin/gunicorn` as `deploy`:`www-data`, one worker and two threads, on `unix:/opt/ray/run/django.sock`.
 
 8. **Frontend build** (on the server or CI; copy `dist/` to the server):
 
@@ -135,7 +135,7 @@ If you want uploaded photos in a private S3-compatible bucket instead of `/opt/r
 
 ```bash
 cd /opt/ray
-source .venv/bin/activate
+source venv/bin/activate
 pip install -e ".[prod]"
 set -a && source /opt/ray/.env && set +a
 python manage.py check
@@ -173,15 +173,19 @@ With `DJANGO_STORAGE_BACKEND=s3`, uploaded photos still use the same `people/` a
 
 ```bash
 cd /opt/ray && git pull   # or deploy artifact
-source .venv/bin/activate
+source venv/bin/activate
 set -a && source /opt/ray/.env && set +a
 pip install -e ".[prod]"
 python manage.py migrate
 python manage.py collectstatic --noinput
 cd ray-web && npm ci && npm run build && cd ..
-sudo supervisorctl restart ray:gunicorn
+sudo systemctl reload ray
 sudo nginx -t && sudo systemctl reload nginx
 ```
+
+`systemctl reload ray` sends SIGHUP. Gunicorn boots a new worker and drains the old one. It does not re-read `/opt/ray/.env`. After an env change, use `sudo systemctl restart ray`.
+
+`task deploy:upgrade` on the server runs the same steps and calls `/opt/ray/venv/bin` explicitly.
 
 ### Mobile testers (Expo)
 
@@ -196,16 +200,55 @@ Build a dev client or use Expo Go with that env (see `ray-mobile` / `app.json`).
 ### Unix socket / 502 from nginx
 
 - **Config**: Nginx must proxy via an `upstream` block pointing at `unix:/opt/ray/run/django.sock` (see `nginx/nginx-production.conf`; the upstream is named `ray_gunicorn` so it does not collide with other Django sites on the same server). A bare `proxy_pass http://unix:/path.sock` without the correct form often fails.
-- **Run dir**: `sudo mkdir -p /opt/ray/run && sudo chown deploy:www-data /opt/ray/run && sudo chmod 2775 /opt/ray/run` so Gunicorn (as `deploy`) can create the socket and nginx (`www-data`) can connect. The **`2`** in `2775` is **setgid**: new files in that directory (including `django.sock`) get group **`www-data`**, not `deploy`. If the socket shows **`deploy:deploy`**, fix the directory (not only the socket), remove the old `django.sock`, and restart Gunicorn.
-- **Supervisor**: `[program:gunicorn]` should have **`user=deploy`** and **`group=www-data`** (see `supervisorctl/supervisord.conf`). If your live config omits `group=`, add it or rely on setgid on `/opt/ray/run` as above.
-- **Stale socket**: If Gunicorn died, remove `django.sock` and restart: `sudo supervisorctl restart ray:gunicorn`.
-- **Logs**: `tail /var/log/ray/gunicorn.err.log` and `sudo tail /var/log/nginx/error.log`.
+- **Run dir**: `sudo mkdir -p /opt/ray/run && sudo chown deploy:www-data /opt/ray/run && sudo chmod 2775 /opt/ray/run` so Gunicorn (as `deploy`) can create the socket and nginx (`www-data`) can connect. The **`2`** in `2775` is **setgid**: new files in that directory (including `django.sock`) get group **`www-data`**. The unit also sets `Group=www-data` and `UMask=0007`, so a healthy socket is `deploy:www-data` mode `660`. If the socket shows **`deploy:deploy`**, fix the directory, remove `django.sock`, and `sudo systemctl restart ray`.
+- **Stale socket**: If Gunicorn died and the next start reports the address is in use, remove `django.sock` and `sudo systemctl restart ray`.
+- **Logs**: `journalctl -u ray -f` for Gunicorn and Django. Nginx errors stay in `sudo tail /var/log/nginx/error.log`. Lines from before the cutover remain in `/var/log/ray/gunicorn.err.log` and `/var/log/ray/gunicorn.out.log`; those files are not updated once `ray.service` is running.
 
 **`No such file or directory` on `django.sock`** — the socket is only created when Gunicorn starts and binds. Nginx is not the fix; Ray’s Gunicorn process is failing or not running.
 
-1. Use **`config.wsgi:application`** and **`directory=/opt/ray`** (not `ray.wsgi`, not a non-existent `/opt/ray/app`).
-2. Match the real venv in Supervisor: `/opt/ray/.venv/bin/gunicorn` or `/opt/ray/venv/bin/gunicorn`.
-3. Read **`/var/log/ray/gunicorn.err.log`** for Django import errors or missing `DJANGO_SECRET_KEY`.
-4. Manual test as `deploy` (stop `ray:gunicorn` first):  
-   `sudo -u deploy bash -lc 'cd /opt/ray && set -a && . /opt/ray/.env && set +a && exec /opt/ray/.venv/bin/gunicorn config.wsgi:application --bind unix:/opt/ray/run/django.sock --umask 007'`  
-   Then `ls -l /opt/ray/run/django.sock`. If logs mention another app (Neo4j, etc.), Ray’s Supervisor stanza is wrong or logging to the wrong file.
+1. The unit uses **`config.wsgi:application`** and **`WorkingDirectory=/opt/ray`**.
+2. The binary is **`/opt/ray/venv/bin/gunicorn`**.
+3. Read **`journalctl -u ray -n 100 --no-pager`** for Django import errors or a missing `DJANGO_SECRET_KEY`. `/opt/ray/.env` must be `KEY=value` lines. systemd does not accept an `export` prefix or shell substitution.
+4. Manual test as `deploy` (stop `ray` first: `sudo systemctl stop ray`):  
+   `sudo -u deploy bash -lc 'cd /opt/ray && set -a && . /opt/ray/.env && set +a && exec /opt/ray/venv/bin/gunicorn config.wsgi:application --bind unix:/opt/ray/run/django.sock --umask 007 --workers 1 --threads 2 --worker-class gthread'`  
+   Then `ls -l /opt/ray/run/django.sock`. Stop that process before `sudo systemctl start ray`.
+
+### Install systemd
+
+`ray` is not in the running Supervisor config. Other Supervisor programs stay as they are. Confirm that, and confirm no old Ray Gunicorn is still bound to the socket:
+
+```bash
+sudo supervisorctl status
+ps -o pid,ppid,user,cmd -C gunicorn | grep /opt/ray || true
+```
+
+`supervisorctl status` should not list `ray`. If a Ray Gunicorn tree is still running, often reparented to PID 1 after the include was removed, stop that master before starting the unit. Then:
+
+```bash
+sudo cp /opt/ray/deploy/ray.service /etc/systemd/system/ray.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now ray
+systemctl status ray
+ls -l /opt/ray/run/django.sock
+```
+
+`active (running)` and a `deploy:www-data` socket mean nginx can use the upstream.
+
+### Rollback to Supervisor
+
+`supervisorctl/supervisord.conf` is the previous program: `/opt/ray/venv/bin/gunicorn`, **two workers**, two threads. Supervisor will not see it until the include symlink is restored. Do that only while `ray.service` is stopped.
+
+```bash
+sudo systemctl disable --now ray
+ps -o pid,ppid,user,cmd -C gunicorn | grep /opt/ray || true
+sudo ln -s /opt/ray/supervisorctl/supervisord.conf /etc/supervisor/conf.d/ray.conf
+sudo supervisorctl reread
+sudo supervisorctl update
+sudo supervisorctl start ray
+sudo supervisorctl status ray
+ls -l /opt/ray/run/django.sock
+```
+
+Confirm no Ray Gunicorn remains before `supervisorctl start`. `autostart=false` in that file, so a restored link does not start Ray on boot while systemd is the production process. `supervisorctl start ray` still starts it for rollback. Logs return to `/var/log/ray/gunicorn.err.log` and `/var/log/ray/gunicorn.out.log`.
+
+To return to systemd: `sudo supervisorctl stop ray`, remove `/etc/supervisor/conf.d/ray.conf`, `sudo supervisorctl reread && sudo supervisorctl update`, then `sudo systemctl enable --now ray`.
