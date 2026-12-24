@@ -1,6 +1,6 @@
 # Goravel migration: bounded execution increments
 
-Status: EX-003 approved for commit; EX-004 authorized.
+Status: EX-003 committed; EX-004 ready for review.
 No later increment is authorized; Ray runtime implementation has not started.
 
 The [40-task backlog](goravel-migration-plan.md) is authoritative for scope,
@@ -141,6 +141,13 @@ Parents: P3, P4. Prerequisites: EX-001, EX-003. Effort: small.
 Objective/components: add scoped repository instructions for `ray-go/`, domain
 services, public/admin boundaries, test naming, mutations, and bounded sessions;
 record chosen dependency versions in `docs/migration/decisions.md`.
+Evidence: [scoped instructions](../AGENTS.md),
+[conventions](migration/implementation-conventions.md),
+[dependency choices and smoke evidence](migration/decisions.md), and independent
+[production exposure register](production-security-review.md). The official
+CGO-free driver is selected for the proof; Linux resource suitability remains
+unverified. EX-008 verifies bootstrap/build and scans application dependencies;
+EX-009–014 verify path guards and full SQLite semantics. Keep D9 deferred.
 Acceptance: stable Quickmill conventions are cited; exceptions and remaining
 decisions are explicit; no new approval requirement for routine work.
 Verification: D; check instructions against the backlog and D1 evidence.

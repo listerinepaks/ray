@@ -9,7 +9,10 @@ backend lives in `ray-go/`; SQLite, systemd, and nginx are retained. EX-001's
 [Quickmill source inventory](docs/migration/quickmill-reuse.md) is committed;
 EX-002's [API contract inventory](docs/migration/api-contracts.md) is committed;
 EX-003's [administrative/deployment contracts](docs/migration/admin-contracts.md)
-are ready for review. Ray runtime implementation has not started.
+are committed. EX-004's [implementation conventions](docs/migration/implementation-conventions.md)
+and [dependency decisions](docs/migration/decisions.md) are ready for review.
+Existing-system risks have a separate [production security review register](docs/production-security-review.md);
+production exposure remains unassessed. Ray runtime implementation has not started.
 Use the companion [execution increments](docs/goravel-execution-plan.md) and
 [progress log](docs/goravel-progress.md) to authorize and resume one bounded session
 at a time.

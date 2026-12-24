@@ -1,0 +1,21 @@
+{
+  "increment": "EX-004",
+  "date": "2026-12-23",
+  "environment": {
+    "os": "darwin",
+    "arch": "arm64",
+    "toolchain": "go1.27.5"
+  },
+  "scope": "Disposable dependency/dialector smoke only; not a booted Goravel application, Linux verification, vulnerability scan or memory benchmark",
+  "command": "GOTOOLCHAIN=local CGO_ENABLED=0 go test -mod=readonly -run '^TestSelectedSQLiteDependency$' -count=1 -v .",
+  "results": {
+    "default_cgo": "PASS",
+    "cgo_disabled": "PASS",
+    "sqlite_version": "3.53.4"
+  },
+  "sha256": {
+    "go.mod.txt": "8bf052bc42ea978456b42e3521bb10425b04029c4eb724b6168cab7cebd7f1cb",
+    "go.sum.txt": "c0a9d0a5daf01e4b1e7f3389091577f43b58e9e74e5ff0fe171fea8e60cc9457",
+    "dependencies_test.go.txt": "48ca8b9fda5120d19e2a17b4afcfed34d2c4148712494414766239537abc0482"
+  }
+}

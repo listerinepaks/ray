@@ -121,7 +121,7 @@ block independent contract inventory or fixture work.
 
 | ID | Decision | Proposed starting point | Must resolve before |
 | --- | --- | --- | --- |
-| D1 | Quickmill reuse — reference recorded | EX-001 verified [pinned source and adaptation limits](migration/quickmill-reuse.md); finalize Ray dependency pins/SQLite compatibility in EX-004/EX-008 | G1 |
+| D1 | Quickmill reuse and dependency selection — recorded | EX-001 verified [source/adaptation limits](migration/quickmill-reuse.md); EX-004 selects [1.19.0 pins and official CGO-free SQLite proof driver](migration/decisions.md), with local dialector smoke evidence. Boot/Linux/operational compatibility remains G1/G2 and E1–E3 verification | G1 |
 | D2 | Administrative privileges | Distinguish staff access from privileged user/group administration; map existing staff/superuser flags and relevant grants explicitly | A1 |
 | D3 | Browser transition — settled | Fresh browser sign-in at cutover; preserve passwords, mobile tokens, and client authentication contracts | I2 records the transition procedure |
 | D4 | Person claiming and relinking | Require a deliberate identity-link policy; admin relinking must revoke old derived access as well as grant new access | C2 |
@@ -175,15 +175,19 @@ than deferring all testing until the end.
   tasks approach; record framework/driver versions and intentional behavior
   changes. **Done:** a decision has an owner, rationale, and verification
   requirement; unresolved decisions remain visible rather than implicit.
-  D1's reference is recorded in EX-001; D3 is settled; D8 is deferred to N2;
+  D1's reference/pins are recorded in EX-001/004; D3 is settled; D8 is deferred to N2;
   D9 is a separate admin evaluation after the proof. **Classification:** Migration required.
-- [ ] **P4 — Document coding-agent and development conventions.** Record
+- [x] **P4 — Document coding-agent and development conventions.** Record
   service boundaries, public/admin authorization, test requirements, framework
   versions, and approved database mutation paths in repository-level instructions.
   Administrative writes must use domain services; schema/fixture/maintenance
   operations have documented exceptions. **Done:** conventions reflect verified
   Quickmill experience and are usable from a clean checkout; do not build a
   generic cross-application framework prematurely. Depends on P1, D1.
+  Evidence: EX-004 [repository instructions](../AGENTS.md),
+  [implementation conventions](migration/implementation-conventions.md), and
+  [dependency decisions/evidence](migration/decisions.md). This completes
+  conventions only, not application implementation or production verification.
   **Classification:** Migration required.
 
 ### 1. Foundation and compatibility proof

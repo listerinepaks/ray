@@ -1,0 +1,112 @@
+package dependencies
+
+import (
+	"context"
+	"errors"
+	"net/url"
+	"path/filepath"
+	"testing"
+	"time"
+
+	contracts "github.com/goravel/framework/contracts/foundation"
+	"github.com/goravel/framework/foundation"
+	"github.com/goravel/gin"
+	sqlite "github.com/goravel/sqlite"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
+)
+
+var _ contracts.ServiceProvider = &gin.ServiceProvider{}
+var _ contracts.ServiceProvider = &sqlite.ServiceProvider{}
+
+func TestSelectedSQLiteDependency(t *testing.T) {
+	_ = foundation.Setup // Compile the selected foundation API without booting a server.
+	uri := url.URL{Scheme: "file", Path: filepath.Join(t.TempDir(), "isolated.sqlite3")}
+	query := uri.Query()
+	query.Add("_pragma", "busy_timeout(1000)")
+	query.Add("_pragma", "foreign_keys(1)")
+	query.Set("_timefmt", "sqlite")
+	uri.RawQuery = query.Encode()
+	db, err := gorm.Open(sqlite.Open(uri.String()), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool, err := db.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	pool.SetMaxOpenConns(2)
+	pool.SetMaxIdleConns(2)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	first, err := pool.Conn(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer first.Close()
+	second, err := pool.Conn(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer second.Close()
+	var fk1, fk2, timeout1, timeout2 int
+	if err := first.QueryRowContext(ctx, "PRAGMA foreign_keys").Scan(&fk1); err != nil {
+		t.Fatal(err)
+	}
+	if err := second.QueryRowContext(ctx, "PRAGMA foreign_keys").Scan(&fk2); err != nil {
+		t.Fatal(err)
+	}
+	if err := first.QueryRowContext(ctx, "PRAGMA busy_timeout").Scan(&timeout1); err != nil {
+		t.Fatal(err)
+	}
+	if err := second.QueryRowContext(ctx, "PRAGMA busy_timeout").Scan(&timeout2); err != nil {
+		t.Fatal(err)
+	}
+	if fk1 != 1 || fk2 != 1 || timeout1 != 1000 || timeout2 != 1000 {
+		t.Fatalf("pragma mismatch %d %d %d %d", fk1, fk2, timeout1, timeout2)
+	}
+	if err := first.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := second.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Exec("CREATE TABLE sample (id INTEGER PRIMARY KEY, active BOOLEAN NOT NULL, recorded DATETIME NULL)").Error; err != nil {
+		t.Fatal(err)
+	}
+	sentinel := errors.New("rollback")
+	if err := db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Exec("INSERT INTO sample(id,active,recorded) VALUES (1,1,'2026-12-23 12:00:00')").Error; err != nil {
+			return err
+		}
+		return sentinel
+	}); !errors.Is(err, sentinel) {
+		t.Fatalf("rollback error %v", err)
+	}
+	var count int64
+	if err := db.Raw("SELECT COUNT(*) FROM sample").Scan(&count).Error; err != nil {
+		t.Fatal(err)
+	}
+	if count != 0 {
+		t.Fatal("transaction did not roll back")
+	}
+	if err := db.Exec("INSERT INTO sample(id,active,recorded) VALUES (1,1,'2026-12-23 12:00:00')").Error; err != nil {
+		t.Fatal(err)
+	}
+	var row struct {
+		Active   bool
+		Recorded time.Time
+	}
+	if err := db.Raw("SELECT active,recorded FROM sample WHERE id=1").Scan(&row).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !row.Active || row.Recorded.Year() != 2026 || row.Recorded.Hour() != 12 {
+		t.Fatalf("legacy value decoding %#v", row)
+	}
+	var version string
+	if err := db.Raw("SELECT sqlite_version()").Scan(&version).Error; err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("SQLite=%s; selected foundation/Gin/SQLite provider interfaces compile; two connections enforce foreign keys/busy timeout; rollback and Django-style datetime decode pass", version)
+}
