@@ -1,6 +1,6 @@
 # Goravel migration: bounded execution increments
 
-Status: EX-002 approved for commit; EX-003 authorized.
+Status: EX-003 approved for commit; EX-004 authorized.
 No later increment is authorized; Ray runtime implementation has not started.
 
 The [40-task backlog](goravel-migration-plan.md) is authoritative for scope,
@@ -465,6 +465,9 @@ Safe stop: ordinary user administration reviewable without group/password extens
 Parent: A2. Prerequisites: EX-034. Effort: medium.
 Objective/components: add explicit group membership, privilege, and password
 set/reset services/endpoints according to D2/D7; split by action if needed.
+EX-003's existing token-administration requirements also belong to A2; split
+token metadata/issuance/revocation into a separately bounded subincrement before
+implementing that slice rather than folding it into one oversized session.
 Acceptance: last-admin protection, staff restrictions, group compatibility,
 credential redaction, attribution, and invalidation policy pass.
 Verification: G(TestAdminPrivilegedAccountActions); D.

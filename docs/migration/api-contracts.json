@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "purpose": "EX-002 contract inventory for EX-005 fixtures and EX-019/EX-070 differential tests; not an implemented test runner",
   "source_revision": "aa57d1709418c84c47dfc564732e2787556a1acf",
   "frameworks": {
@@ -40,8 +40,10 @@
     "Freeze fixture dates/timezone and map generated timestamps only at documented fields; do not normalize calendar dates away.",
     "Compare cookie attributes and lifecycle, not random cookie/token bytes. Synthetic token field values are redacted in this evidence, not a literal expected response.",
     "Normalize known test origin/presigned volatility while checking object key, privacy, expiry policy and URL fetchability.",
-    "Do not replay review_and_correct or unresolved target statuses as golden expectations for Go.",
-    "No `.json` format alias, HTML/OPTIONS behavior, Basic auth removal or auth-status change is silently dropped; choose/test explicit scope."
+    "No `.json` format alias, HTML/OPTIONS behavior, Basic auth removal or auth-status change is silently dropped; choose/test explicit scope.",
+    "Legacy observation assertions and target regression assertions are separate oracles; never require Go to reproduce a confirmed defect.",
+    "A null target status is an explicitly unresolved wire detail, not permission to skip mandatory state/security assertions or silently accept any status. Resolve required details before closing the owning task.",
+    "Admin forms and redirects are characterization evidence; compare replacement administrative workflows by capability/state/attribution invariants until D9 settles wire contracts."
   ],
   "proof_case_ids": [
     "AUTH-ANON",
@@ -2903,15 +2905,61 @@
       "evidence": "observed",
       "observation_ref": "api-contract-observations.json#/observations/38",
       "current_status": 200,
-      "migration_disposition": "review_and_correct",
-      "target_status": null,
+      "migration_disposition": "intentional_correction",
+      "target_status": 200,
       "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
       "assertions": [
         "status",
         "body shape and types",
         "authorization and side effects for this case"
       ],
-      "source": "docs/migration/api-contract-probes.py:131"
+      "source": "docs/migration/api-contract-probes.py:131",
+      "legacy_expectation": {
+        "evidence": "observed",
+        "observation_ref": "api-contract-observations.json#/observations/38",
+        "http_status": 200,
+        "response_assertions": "See retained observation body; generated IDs/timestamps are not fixed goldens.",
+        "state_assertions": {
+          "access_existed_before": true,
+          "access_exists_after": false
+        }
+      },
+      "target_expectation": {
+        "evidence": "intended_security_or_integrity_requirement",
+        "http_status": 200,
+        "http_status_rule": "Required target status for this public API case",
+        "state_assertions": {
+          "access_existed_before": true,
+          "access_exists_after": true
+        },
+        "behavior": "PATCH changing people while omitting access retains every existing custom grant and author edit; explicit replacement is a separate operation.",
+        "pending_decisions": [
+          "D6"
+        ],
+        "comparison_mode": "separate_legacy_and_target_assertions; intentional divergence is explained by this case ID"
+      },
+      "regression_test": {
+        "id": "DEFECT-CUSTOM-PATCH-TARGET",
+        "go_test_name": "TestMomentPatchOmittedAccessPreservesCustomGrants",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestMomentPatchOmittedAccessPreservesCustomGrants$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "C1"
+        ],
+        "execution_increments": [
+          "EX-038"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      },
+      "production_review": {
+        "priority": "high",
+        "actual_exposure": "not_assessed",
+        "human_review_before_waiting_for_migration": true,
+        "review_ref": "admin-contracts.md#production-remediation-review"
+      }
     },
     {
       "id": "DEFECT-CLAIM-IDENTITY",
@@ -2924,7 +2972,7 @@
       "evidence": "observed",
       "observation_ref": "api-contract-observations.json#/observations/39",
       "current_status": 200,
-      "migration_disposition": "review_and_correct",
+      "migration_disposition": "intentional_correction",
       "target_status": null,
       "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
       "assertions": [
@@ -2932,7 +2980,52 @@
         "body shape and types",
         "authorization and side effects for this case"
       ],
-      "source": "docs/migration/api-contract-probes.py:136"
+      "source": "docs/migration/api-contract-probes.py:136",
+      "legacy_expectation": {
+        "evidence": "observed",
+        "observation_ref": "api-contract-observations.json#/observations/39",
+        "http_status": 200,
+        "response_assertions": "See retained observation body; generated IDs/timestamps are not fixed goldens.",
+        "state_assertions": {
+          "gained_tagged_access": true
+        }
+      },
+      "target_expectation": {
+        "evidence": "intended_security_or_integrity_requirement",
+        "http_status": null,
+        "http_status_rule": "Reject with 4xx; exact status/proof flow requires D4 resolution",
+        "state_assertions": {
+          "person_link_unchanged": true,
+          "gained_tagged_access": false
+        },
+        "behavior": "Unapproved identity claim is rejected before any link/profile/access mutation. D4 chooses proof/approval mechanism and exact 4xx status.",
+        "pending_decisions": [
+          "D4"
+        ],
+        "comparison_mode": "separate_legacy_and_target_assertions; intentional divergence is explained by this case ID"
+      },
+      "regression_test": {
+        "id": "DEFECT-CLAIM-IDENTITY-TARGET",
+        "go_test_name": "TestUnapprovedProfileClaimDoesNotGrantAccess",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestUnapprovedProfileClaimDoesNotGrantAccess$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "C2"
+        ],
+        "execution_increments": [
+          "EX-042"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      },
+      "production_review": {
+        "priority": "high",
+        "actual_exposure": "not_assessed",
+        "human_review_before_waiting_for_migration": true,
+        "review_ref": "admin-contracts.md#production-remediation-review"
+      }
     },
     {
       "id": "DEFECT-CLAIM-ATOMICITY",
@@ -2945,15 +3038,63 @@
       "evidence": "observed",
       "observation_ref": "api-contract-observations.json#/observations/40",
       "current_status": 400,
-      "migration_disposition": "review_and_correct",
-      "target_status": null,
+      "migration_disposition": "intentional_correction",
+      "target_status": 400,
       "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
       "assertions": [
         "status",
         "body shape and types",
         "authorization and side effects for this case"
       ],
-      "source": "docs/migration/api-contract-probes.py:141"
+      "source": "docs/migration/api-contract-probes.py:141",
+      "legacy_expectation": {
+        "evidence": "observed",
+        "observation_ref": "api-contract-observations.json#/observations/40",
+        "http_status": 400,
+        "response_assertions": {
+          "display_name": [
+            "This field may not be blank."
+          ]
+        },
+        "state_assertions": {
+          "linked_despite_error": true
+        }
+      },
+      "target_expectation": {
+        "evidence": "intended_security_or_integrity_requirement",
+        "http_status": 400,
+        "http_status_rule": "Required target status for this public API case",
+        "state_assertions": {
+          "linked_despite_error": false,
+          "profile_fields_unchanged": true,
+          "access_unchanged": true
+        },
+        "behavior": "Invalid display_name rejects the complete operation; validation failure leaves identity, profile, and grants unchanged.",
+        "pending_decisions": [],
+        "comparison_mode": "separate_legacy_and_target_assertions; intentional divergence is explained by this case ID"
+      },
+      "regression_test": {
+        "id": "DEFECT-CLAIM-ATOMICITY-TARGET",
+        "go_test_name": "TestFailedProfileValidationRollsBackClaim",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestFailedProfileValidationRollsBackClaim$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "C2"
+        ],
+        "execution_increments": [
+          "EX-042"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      },
+      "production_review": {
+        "priority": "high",
+        "actual_exposure": "not_assessed",
+        "human_review_before_waiting_for_migration": true,
+        "review_ref": "admin-contracts.md#production-remediation-review"
+      }
     },
     {
       "id": "DEFECT-AUTHOR-ACCESS-ROW",
@@ -2966,15 +3107,61 @@
       "evidence": "observed",
       "observation_ref": "api-contract-observations.json#/observations/41",
       "current_status": 404,
-      "migration_disposition": "review_and_correct",
-      "target_status": null,
-      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "migration_disposition": "intentional_correction",
+      "target_status": 200,
+      "preconditions": "Canonical author can read own moment even for the inconsistent legacy fixture; query/repair design must preserve author access without exposing content to others.",
       "assertions": [
         "status",
         "body shape and types",
         "authorization and side effects for this case"
       ],
-      "source": "docs/migration/api-contract-probes.py:145"
+      "source": "docs/migration/api-contract-probes.py:145",
+      "legacy_expectation": {
+        "evidence": "observed",
+        "observation_ref": "api-contract-observations.json#/observations/41",
+        "http_status": 404,
+        "response_assertions": "See retained observation body; generated IDs/timestamps are not fixed goldens.",
+        "state_assertions": {
+          "author_can_read": false,
+          "synthetic_state": "canonical author exists but materialized MomentAccess row is absent; not evidence a production row is inconsistent"
+        }
+      },
+      "target_expectation": {
+        "evidence": "intended_security_or_integrity_requirement",
+        "http_status": 200,
+        "http_status_rule": "Required target status for this public API case",
+        "state_assertions": {
+          "author_can_read": true,
+          "outsider_can_read": false
+        },
+        "behavior": "Canonical author can read own moment even for the inconsistent legacy fixture; query/repair design must preserve author access without exposing content to others.",
+        "pending_decisions": [],
+        "comparison_mode": "separate_legacy_and_target_assertions; intentional divergence is explained by this case ID"
+      },
+      "regression_test": {
+        "id": "DEFECT-AUTHOR-ACCESS-ROW-TARGET",
+        "go_test_name": "TestAuthorReadAccessInvariant",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestAuthorReadAccessInvariant$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "G3",
+          "C1"
+        ],
+        "execution_increments": [
+          "EX-016",
+          "EX-037"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      },
+      "production_review": {
+        "priority": "medium",
+        "actual_exposure": "not_assessed",
+        "human_review_before_waiting_for_migration": false,
+        "review_ref": "admin-contracts.md#production-remediation-review"
+      }
     },
     {
       "id": "DEFECT-PERSON-DELETE-ACCESS",
@@ -2987,15 +3174,65 @@
       "evidence": "observed",
       "observation_ref": "api-contract-observations.json#/observations/42",
       "current_status": 204,
-      "migration_disposition": "review_and_correct",
-      "target_status": null,
+      "migration_disposition": "intentional_correction",
+      "target_status": 204,
       "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
       "assertions": [
         "status",
         "body shape and types",
         "authorization and side effects for this case"
       ],
-      "source": "docs/migration/api-contract-probes.py:150"
+      "source": "docs/migration/api-contract-probes.py:150",
+      "legacy_expectation": {
+        "evidence": "observed",
+        "observation_ref": "api-contract-observations.json#/observations/42",
+        "http_status": 204,
+        "response_assertions": "See retained observation body; generated IDs/timestamps are not fixed goldens.",
+        "state_assertions": {
+          "tag_deleted": true,
+          "derived_access_retained": true
+        }
+      },
+      "target_expectation": {
+        "evidence": "intended_security_or_integrity_requirement",
+        "http_status": 204,
+        "http_status_rule": "Required target status for this public API case",
+        "state_assertions": {
+          "tag_deleted": true,
+          "derived_access_retained": false,
+          "unrelated_custom_grants_preserved": true,
+          "author_edit_preserved": true
+        },
+        "behavior": "Remove obsolete tag-derived grants transactionally on person deletion; preserve unrelated valid grants; same service backs public and admin deletion.",
+        "pending_decisions": [
+          "D7"
+        ],
+        "comparison_mode": "separate_legacy_and_target_assertions; intentional divergence is explained by this case ID"
+      },
+      "regression_test": {
+        "id": "DEFECT-PERSON-DELETE-ACCESS-TARGET",
+        "go_test_name": "TestPersonDeletionRevokesOnlyDerivedAccess",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestPersonDeletionRevokesOnlyDerivedAccess$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "C2",
+          "A4"
+        ],
+        "execution_increments": [
+          "EX-041",
+          "EX-047"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      },
+      "production_review": {
+        "priority": "critical",
+        "actual_exposure": "not_assessed",
+        "human_review_before_waiting_for_migration": true,
+        "review_ref": "admin-contracts.md#production-remediation-review"
+      }
     },
     {
       "id": "DEFECT-NOTIFICATION-VISIBILITY",
@@ -3008,15 +3245,63 @@
       "evidence": "observed",
       "observation_ref": "api-contract-observations.json#/observations/43",
       "current_status": 200,
-      "migration_disposition": "review_and_correct",
-      "target_status": null,
+      "migration_disposition": "intentional_correction",
+      "target_status": 200,
       "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
       "assertions": [
         "status",
         "body shape and types",
         "authorization and side effects for this case"
       ],
-      "source": "docs/migration/api-contract-probes.py:156"
+      "source": "docs/migration/api-contract-probes.py:156",
+      "legacy_expectation": {
+        "evidence": "observed",
+        "observation_ref": "api-contract-observations.json#/observations/43",
+        "http_status": 200,
+        "response_assertions": "See retained observation body; generated IDs/timestamps are not fixed goldens.",
+        "state_assertions": {
+          "notified_about_hidden_moment": true,
+          "can_read_referenced_moment": false
+        }
+      },
+      "target_expectation": {
+        "evidence": "intended_security_or_integrity_requirement",
+        "http_status": 200,
+        "http_status_rule": "Required target status for this public API case",
+        "state_assertions": {
+          "unauthorized_notification_created": false,
+          "unauthorized_push_sent": false,
+          "hidden_reference_exposed_by_list": false
+        },
+        "behavior": "Only recipients with moment visibility receive moment references/metadata or push; list must not expose inaccessible legacy references. D5 settles retention/redaction mechanics.",
+        "pending_decisions": [
+          "D5"
+        ],
+        "comparison_mode": "separate_legacy_and_target_assertions; intentional divergence is explained by this case ID"
+      },
+      "regression_test": {
+        "id": "DEFECT-NOTIFICATION-VISIBILITY-TARGET",
+        "go_test_name": "TestNotificationsRespectCurrentMomentVisibility",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestNotificationsRespectCurrentMomentVisibility$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "N1"
+        ],
+        "execution_increments": [
+          "EX-061",
+          "EX-063"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      },
+      "production_review": {
+        "priority": "high",
+        "actual_exposure": "not_assessed",
+        "human_review_before_waiting_for_migration": true,
+        "review_ref": "admin-contracts.md#production-remediation-review"
+      }
     },
     {
       "id": "DEFECT-LOGIN-NONOBJECT",
@@ -3029,15 +3314,56 @@
       "evidence": "observed",
       "observation_ref": "api-contract-observations.json#/observations/44",
       "current_status": 500,
-      "migration_disposition": "review_and_correct",
-      "target_status": null,
+      "migration_disposition": "intentional_correction",
+      "target_status": 400,
       "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
       "assertions": [
         "status",
         "body shape and types",
         "authorization and side effects for this case"
       ],
-      "source": "docs/migration/api-contract-probes.py:159"
+      "source": "docs/migration/api-contract-probes.py:159",
+      "legacy_expectation": {
+        "evidence": "observed",
+        "observation_ref": "api-contract-observations.json#/observations/44",
+        "http_status": 500,
+        "response_assertions": "See retained observation body; generated IDs/timestamps are not fixed goldens.",
+        "state_assertions": {}
+      },
+      "target_expectation": {
+        "evidence": "intended_security_or_integrity_requirement",
+        "http_status": 400,
+        "http_status_rule": "Required target status for this public API case",
+        "state_assertions": {
+          "session_created": false,
+          "identity_state_unchanged": true
+        },
+        "behavior": "Reject JSON array/null/scalar as validation errors, never unhandled 500; do not log credentials.",
+        "pending_decisions": [],
+        "comparison_mode": "separate_legacy_and_target_assertions; intentional divergence is explained by this case ID"
+      },
+      "regression_test": {
+        "id": "DEFECT-LOGIN-NONOBJECT-TARGET",
+        "go_test_name": "TestBrowserLoginRejectsNonObjectJSON",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestBrowserLoginRejectsNonObjectJSON$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "I2"
+        ],
+        "execution_increments": [
+          "EX-028"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      },
+      "production_review": {
+        "priority": "medium",
+        "actual_exposure": "not_assessed",
+        "human_review_before_waiting_for_migration": false,
+        "review_ref": "admin-contracts.md#production-remediation-review"
+      }
     },
     {
       "id": "DEFECT-DUPLICATE-TAGS",
@@ -3050,15 +3376,58 @@
       "evidence": "observed",
       "observation_ref": "api-contract-observations.json#/observations/45",
       "current_status": 500,
-      "migration_disposition": "review_and_correct",
-      "target_status": null,
+      "migration_disposition": "intentional_correction",
+      "target_status": 400,
       "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
       "assertions": [
         "status",
         "body shape and types",
         "authorization and side effects for this case"
       ],
-      "source": "docs/migration/api-contract-probes.py:161"
+      "source": "docs/migration/api-contract-probes.py:161",
+      "legacy_expectation": {
+        "evidence": "observed",
+        "observation_ref": "api-contract-observations.json#/observations/45",
+        "http_status": 500,
+        "response_assertions": "See retained observation body; generated IDs/timestamps are not fixed goldens.",
+        "state_assertions": {
+          "moment_count_unchanged": true
+        }
+      },
+      "target_expectation": {
+        "evidence": "intended_security_or_integrity_requirement",
+        "http_status": 400,
+        "http_status_rule": "Required target status for this public API case",
+        "state_assertions": {
+          "moment_count_unchanged": true,
+          "people_and_access_unchanged": true
+        },
+        "behavior": "Reject duplicate person IDs with a field-level validation error and no partial writes.",
+        "pending_decisions": [],
+        "comparison_mode": "separate_legacy_and_target_assertions; intentional divergence is explained by this case ID"
+      },
+      "regression_test": {
+        "id": "DEFECT-DUPLICATE-TAGS-TARGET",
+        "go_test_name": "TestDuplicateTagsReturnValidationError",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestDuplicateTagsReturnValidationError$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "C1"
+        ],
+        "execution_increments": [
+          "EX-037"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      },
+      "production_review": {
+        "priority": "medium",
+        "actual_exposure": "not_assessed",
+        "human_review_before_waiting_for_migration": false,
+        "review_ref": "admin-contracts.md#production-remediation-review"
+      }
     },
     {
       "id": "NOTIFICATION-LIST",
@@ -3518,8 +3887,503 @@
         "clean validation rejection; no partial account/profile creation"
       ],
       "observation_ref": null
+    },
+    {
+      "id": "ADMIN-VIEW-ONLY-PROFILE-ACTION",
+      "route_id": null,
+      "evidence": "observed",
+      "case_category": "confirmed_defect",
+      "migration_disposition": "intentional_correction",
+      "observation_ref": "admin-contract-observations.json#/behavior/0",
+      "current_status": 302,
+      "target_status": null,
+      "preconditions": "active staff with auth.view_user only; target has no linked Person",
+      "assertions": [
+        "Confirmed permission gap; viewer-only cannot invoke profile creation."
+      ],
+      "legacy_expectation": {
+        "evidence": "observed",
+        "http_status": 302,
+        "state_assertions": {
+          "profile_created": true,
+          "change_permission": false,
+          "change_log_count": 0
+        },
+        "observation_ref": "admin-contract-observations.json#/behavior/0"
+      },
+      "target_expectation": {
+        "evidence": "required_admin_workflow_invariant",
+        "http_status": null,
+        "http_status_rule": "Admin frontend/wire contract deferred under D9; service/permission/state invariants are mandatory.",
+        "state_assertions": {
+          "mutation_denied": true,
+          "profile_created": false,
+          "access_unchanged": true
+        },
+        "behavior": "Confirmed permission gap; viewer-only cannot invoke profile creation.",
+        "pending_decisions": [
+          "D9",
+          "D2"
+        ],
+        "comparison_mode": "workflow_invariants_not_django_form_wire"
+      },
+      "regression_test": {
+        "id": "ADMIN-VIEW-ONLY-PROFILE-ACTION-TARGET",
+        "go_test_name": "TestAdminViewOnlyCannotCreateProfiles",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestAdminViewOnlyCannotCreateProfiles$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "A1",
+          "A4"
+        ],
+        "execution_increments": [
+          "EX-030",
+          "EX-047"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      },
+      "production_review": {
+        "priority": "high",
+        "actual_exposure": "not_assessed",
+        "human_review_before_waiting_for_migration": true,
+        "review_ref": "admin-contracts.md#production-remediation-review"
+      },
+      "source": "docs/migration/admin-contract-probes.py:107"
+    },
+    {
+      "id": "ADMIN-PROFILE-ACTION-ATTRIBUTION",
+      "route_id": null,
+      "evidence": "observed",
+      "case_category": "confirmed_defect",
+      "migration_disposition": "intentional_correction",
+      "observation_ref": "admin-contract-observations.json#/behavior/1",
+      "current_status": 302,
+      "target_status": null,
+      "preconditions": "staff with auth.view_user and auth.change_user; second target has no linked Person",
+      "assertions": [
+        "Authorized missing-profile action records successful changes consistently with their transaction."
+      ],
+      "legacy_expectation": {
+        "evidence": "observed",
+        "http_status": 302,
+        "state_assertions": {
+          "profile_created": true,
+          "change_log_count": 0
+        },
+        "observation_ref": "admin-contract-observations.json#/behavior/1"
+      },
+      "target_expectation": {
+        "evidence": "required_admin_workflow_invariant",
+        "http_status": null,
+        "http_status_rule": "Admin frontend/wire contract deferred under D9; service/permission/state invariants are mandatory.",
+        "state_assertions": {
+          "authorized_profile_created": true,
+          "successful_change_has_actor_target_record": true,
+          "failed_mutation_has_no_success_record": true
+        },
+        "behavior": "Authorized missing-profile action records successful changes consistently with their transaction.",
+        "pending_decisions": [
+          "D9",
+          "D2"
+        ],
+        "comparison_mode": "workflow_invariants_not_django_form_wire"
+      },
+      "regression_test": {
+        "id": "ADMIN-PROFILE-ACTION-ATTRIBUTION-TARGET",
+        "go_test_name": "TestAdminProfileActionWritesChangeAttribution",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestAdminProfileActionWritesChangeAttribution$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "A3",
+          "A4"
+        ],
+        "execution_increments": [
+          "EX-031",
+          "EX-047"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      },
+      "production_review": {
+        "priority": "medium",
+        "actual_exposure": "not_assessed",
+        "human_review_before_waiting_for_migration": true,
+        "review_ref": "admin-contracts.md#production-remediation-review"
+      },
+      "source": "docs/migration/admin-contract-probes.py:113"
+    },
+    {
+      "id": "ADMIN-TOKEN-LIST-CREDENTIAL",
+      "route_id": null,
+      "evidence": "observed",
+      "case_category": "required_security_improvement",
+      "migration_disposition": "intentional_security_improvement",
+      "observation_ref": "admin-contract-observations.json#/behavior/2",
+      "current_status": 200,
+      "target_status": null,
+      "preconditions": "staff has authtoken.view_tokenproxy",
+      "assertions": [
+        "Token metadata inspection never exposes stored credentials; authorized issuance requires a separate explicit flow."
+      ],
+      "legacy_expectation": {
+        "evidence": "observed",
+        "http_status": 200,
+        "state_assertions": {
+          "contains_full_token": true
+        },
+        "observation_ref": "admin-contract-observations.json#/behavior/2"
+      },
+      "target_expectation": {
+        "evidence": "required_admin_workflow_invariant",
+        "http_status": null,
+        "http_status_rule": "Admin frontend/wire contract deferred under D9; service/permission/state invariants are mandatory.",
+        "state_assertions": {
+          "contains_full_token": false,
+          "credential_values_in_urls_errors_logs_exports": false
+        },
+        "behavior": "Token metadata inspection never exposes stored credentials; authorized issuance requires a separate explicit flow.",
+        "pending_decisions": [
+          "D9",
+          "D2",
+          "D7"
+        ],
+        "comparison_mode": "workflow_invariants_not_django_form_wire"
+      },
+      "regression_test": {
+        "id": "ADMIN-TOKEN-LIST-CREDENTIAL-TARGET",
+        "go_test_name": "TestAdminTokenReadRedactsCredentials",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestAdminTokenReadRedactsCredentials$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "A2",
+          "A3"
+        ],
+        "execution_increments": [
+          "EX-035",
+          "EX-036"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      },
+      "production_review": {
+        "priority": "high",
+        "actual_exposure": "not_assessed",
+        "human_review_before_waiting_for_migration": true,
+        "review_ref": "admin-contracts.md#production-remediation-review"
+      },
+      "source": "docs/migration/admin-contract-probes.py:119"
+    },
+    {
+      "id": "ADMIN-TOKEN-REVOCATION",
+      "route_id": null,
+      "evidence": "observed",
+      "case_category": "required_security_improvement",
+      "migration_disposition": "intentional_security_improvement",
+      "observation_ref": "admin-contract-observations.json#/behavior/3",
+      "current_status": 302,
+      "target_status": null,
+      "preconditions": "staff has authtoken.delete_tokenproxy; path uses user id",
+      "assertions": [
+        "Revoke by nonsecret reference, deny later native token-only authentication, and attribute action without logging the credential."
+      ],
+      "legacy_expectation": {
+        "evidence": "observed",
+        "http_status": 302,
+        "state_assertions": {
+          "token_exists_after": false,
+          "log_includes_token": true
+        },
+        "observation_ref": "admin-contract-observations.json#/behavior/3"
+      },
+      "target_expectation": {
+        "evidence": "required_admin_workflow_invariant",
+        "http_status": null,
+        "http_status_rule": "Admin frontend/wire contract deferred under D9; service/permission/state invariants are mandatory.",
+        "state_assertions": {
+          "token_exists_after": false,
+          "token_only_request_authenticates": false,
+          "revocation_attributed": true,
+          "log_includes_token": false
+        },
+        "behavior": "Revoke by nonsecret reference, deny later native token-only authentication, and attribute action without logging the credential.",
+        "pending_decisions": [
+          "D9",
+          "D2",
+          "D7"
+        ],
+        "comparison_mode": "workflow_invariants_not_django_form_wire"
+      },
+      "regression_test": {
+        "id": "ADMIN-TOKEN-REVOCATION-TARGET",
+        "go_test_name": "TestAdminTokenRevocationInvalidatesCredentialAndRedactsLog",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestAdminTokenRevocationInvalidatesCredentialAndRedactsLog$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "A2",
+          "A3",
+          "I1"
+        ],
+        "execution_increments": [
+          "EX-035",
+          "EX-031",
+          "EX-025"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      },
+      "production_review": {
+        "priority": "high",
+        "actual_exposure": "not_assessed",
+        "human_review_before_waiting_for_migration": true,
+        "review_ref": "admin-contracts.md#production-remediation-review"
+      },
+      "source": "docs/migration/admin-contract-probes.py:123"
+    },
+    {
+      "id": "ADMIN-RESOURCE-PERMISSIONS",
+      "route_id": null,
+      "evidence": "verified_source",
+      "migration_disposition": "verify_required_admin_invariant",
+      "target_status": null,
+      "observation_ref": null,
+      "preconditions": "Use the EX-003 resource/role matrix and independent synthetic records; D9 frontend remains open.",
+      "assertions": [
+        "Separate admission, view/add/change/delete, and custom-action rights; deny anonymous/nonstaff/inactive/demoted and cross-resource requests."
+      ],
+      "target_expectation": {
+        "behavior": "Separate admission, view/add/change/delete, and custom-action rights; deny anonymous/nonstaff/inactive/demoted and cross-resource requests.",
+        "http_status": null,
+        "comparison_mode": "workflow_invariants_not_django_form_wire",
+        "pending_decisions": [
+          "D2",
+          "D9"
+        ]
+      },
+      "regression_test": {
+        "id": "ADMIN-RESOURCE-PERMISSIONS-TARGET",
+        "go_test_name": "TestAdminResourcePermissionsEnforced",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestAdminResourcePermissionsEnforced$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "A1"
+        ],
+        "execution_increments": [
+          "EX-030"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      }
+    },
+    {
+      "id": "ADMIN-GROUP-MANAGEMENT",
+      "route_id": null,
+      "evidence": "verified_source",
+      "migration_disposition": "verify_required_admin_invariant",
+      "target_status": null,
+      "observation_ref": null,
+      "preconditions": "Use the EX-003 resource/role matrix and independent synthetic records; D9 frontend remains open.",
+      "assertions": [
+        "Group membership and direct grants preserve names but cannot self-elevate restricted staff; permission changes affect existing sessions."
+      ],
+      "target_expectation": {
+        "behavior": "Group membership and direct grants preserve names but cannot self-elevate restricted staff; permission changes affect existing sessions.",
+        "http_status": null,
+        "comparison_mode": "workflow_invariants_not_django_form_wire",
+        "pending_decisions": [
+          "D2",
+          "D9"
+        ]
+      },
+      "regression_test": {
+        "id": "ADMIN-GROUP-MANAGEMENT-TARGET",
+        "go_test_name": "TestAdminGroupChangesRespectPrivilegeBoundary",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestAdminGroupChangesRespectPrivilegeBoundary$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "A2"
+        ],
+        "execution_increments": [
+          "EX-035"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      }
+    },
+    {
+      "id": "ADMIN-PRIVILEGE-BOUNDARY",
+      "route_id": null,
+      "evidence": "verified_source",
+      "migration_disposition": "verify_required_admin_invariant",
+      "target_status": null,
+      "observation_ref": null,
+      "preconditions": "Use the EX-003 resource/role matrix and independent synthetic records; D9 frontend remains open.",
+      "assertions": [
+        "Explicit privilege-changing rights and last-admin protection; do not inherit unrestricted user-form field assignment."
+      ],
+      "target_expectation": {
+        "behavior": "Explicit privilege-changing rights and last-admin protection; do not inherit unrestricted user-form field assignment.",
+        "http_status": null,
+        "comparison_mode": "workflow_invariants_not_django_form_wire",
+        "pending_decisions": [
+          "D2",
+          "D9"
+        ]
+      },
+      "regression_test": {
+        "id": "ADMIN-PRIVILEGE-BOUNDARY-TARGET",
+        "go_test_name": "TestAdminCannotSelfElevateOrRemoveLastPrivilegedAccount",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestAdminCannotSelfElevateOrRemoveLastPrivilegedAccount$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "A1",
+          "A2"
+        ],
+        "execution_increments": [
+          "EX-030",
+          "EX-035"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      }
+    },
+    {
+      "id": "ADMIN-LEGACY-LOG-REDACTION",
+      "route_id": null,
+      "evidence": "verified_source",
+      "migration_disposition": "verify_required_admin_invariant",
+      "target_status": null,
+      "observation_ref": null,
+      "preconditions": "Use the EX-003 resource/role matrix and independent synthetic records; D9 frontend remains open.",
+      "assertions": [
+        "Preserve historical log data under access controls while redacting credential-bearing object representations from exposed history."
+      ],
+      "target_expectation": {
+        "behavior": "Preserve historical log data under access controls while redacting credential-bearing object representations from exposed history.",
+        "http_status": null,
+        "comparison_mode": "workflow_invariants_not_django_form_wire",
+        "pending_decisions": [
+          "D2",
+          "D9"
+        ]
+      },
+      "regression_test": {
+        "id": "ADMIN-LEGACY-LOG-REDACTION-TARGET",
+        "go_test_name": "TestAdminHistoricalLogProjectionRedactsSecrets",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestAdminHistoricalLogProjectionRedactsSecrets$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "A3"
+        ],
+        "execution_increments": [
+          "EX-032"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      }
+    },
+    {
+      "id": "ADMIN-TOKEN-ISSUANCE",
+      "route_id": null,
+      "evidence": "verified_source",
+      "migration_disposition": "verify_required_admin_invariant",
+      "target_status": null,
+      "observation_ref": null,
+      "preconditions": "Use the EX-003 resource/role matrix and independent synthetic records; D9 frontend remains open.",
+      "assertions": [
+        "Require explicit issuance capability, preserve existing native credentials unless deliberate revocation, and separate any one-time credential handoff from ordinary reads."
+      ],
+      "target_expectation": {
+        "behavior": "Require explicit issuance capability, preserve existing native credentials unless deliberate revocation, and separate any one-time credential handoff from ordinary reads.",
+        "http_status": null,
+        "comparison_mode": "workflow_invariants_not_django_form_wire",
+        "pending_decisions": [
+          "D2",
+          "D9"
+        ]
+      },
+      "regression_test": {
+        "id": "ADMIN-TOKEN-ISSUANCE-TARGET",
+        "go_test_name": "TestAdminTokenIssuanceRequiresExplicitCapability",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestAdminTokenIssuanceRequiresExplicitCapability$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "A2",
+          "I1"
+        ],
+        "execution_increments": [
+          "EX-035",
+          "EX-025"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      }
+    },
+    {
+      "id": "ADMIN-IDENTITY-ACCESS-INVARIANTS",
+      "route_id": null,
+      "evidence": "verified_source",
+      "migration_disposition": "verify_required_admin_invariant",
+      "target_status": null,
+      "observation_ref": null,
+      "preconditions": "Use the EX-003 resource/role matrix and independent synthetic records; D9 frontend remains open.",
+      "assertions": [
+        "Link/relink/tag/share/friend transitions and bulk actions reconcile derived access transactionally and attribute changes."
+      ],
+      "target_expectation": {
+        "behavior": "Link/relink/tag/share/friend transitions and bulk actions reconcile derived access transactionally and attribute changes.",
+        "http_status": null,
+        "comparison_mode": "workflow_invariants_not_django_form_wire",
+        "pending_decisions": [
+          "D2",
+          "D9"
+        ]
+      },
+      "regression_test": {
+        "id": "ADMIN-IDENTITY-ACCESS-INVARIANTS-TARGET",
+        "go_test_name": "TestAdminRelationshipChangesUseDomainServices",
+        "proposed_file": "ray-go/tests/feature/contract_regressions_test.go",
+        "command": "go test ./... -run '^TestAdminRelationshipChangesUseDomainServices$' -count=1 -v",
+        "working_directory": "ray-go",
+        "status": "specified_not_implemented",
+        "implementation_tasks": [
+          "A4",
+          "A5",
+          "A6"
+        ],
+        "execution_increments": [
+          "EX-047",
+          "EX-049",
+          "EX-053"
+        ],
+        "required_for_retirement": true,
+        "acceptance_rule": "Test must actually run with named fixture and state assertions; source/specification presence or a skipped test is not a pass."
+      }
     }
   ],
   "proof_scope_note": "Token-only read proof; session/Basic/browser lifecycle cases remain full-migration checks. Resolve auth failure status/client mismatch before finalizing denial expectations.",
-  "admin_metadata_scope": "Registered class attributes from installed Django/DRF; dynamic list columns and form/action semantics require source/EX-003 review."
+  "admin_metadata_scope": "Registered class attributes from installed Django/DRF; dynamic list columns and form/action semantics require source/EX-003 review.",
+  "schema_change_note": "EX-003 adds explicit legacy/target expectations and regression-test ownership. Original EX-002 observation evidence is retained unchanged. Admin workflows are compared by invariants, not by Django HTML form wire format.",
+  "enhancement_revision": "b2f370ff32d812a617fdbf592f85536c15af89de",
+  "enhancement_source_sha256": {
+    "docs/migration/admin-contract-probes.py": "9ab399dbc9ab91343825998aa364419d8b76e43d39508b5ef1ab6c5d7df76498"
+  }
 }

@@ -1,6 +1,6 @@
 # Ray: Goravel migration implementation backlog
 
-Status: EX-001 committed and EX-002 contract inventory ready for review;
+Status: EX-001/EX-002 committed; EX-003 administrative/deployment inventory ready for review;
 Ray runtime implementation has not started. Execute only
 individually authorized increments using the companion
 [execution plan](goravel-execution-plan.md) and
@@ -148,18 +148,22 @@ subset of administrative workflows.
 
 ## Work packages
 
-All tasks start unchecked. Dependencies refer to task IDs. Each task includes
+Task checkboxes record verified parent acceptance, not just increment completion.
+Dependencies refer to task IDs. Each task includes
 its own verification; the release phase adds cross-system verification rather
 than deferring all testing until the end.
 
 ### 0. Contracts and platform decisions
 
-- [ ] **P1 — Inventory behavior.** Record every route, method, auth mechanism,
+- [x] **P1 — Inventory behavior.** Record every route, method, auth mechanism,
   response/error shape, status, ordering, trailing-slash behavior, dates,
   decimals, null/empty values, uploads, and conversion behavior. Inventory
   existing staff workflows and inherited Django user/group functionality.
   **Done:** every route and admin workflow maps to a backlog task or a recorded
   exclusion; include generated DRF routes and viewset actions.
+  Evidence: EX-002 [API contracts](migration/api-contracts.md) and EX-003
+  [administrative/deployment contracts](migration/admin-contracts.md). Production
+  exposure/configuration questions are explicitly unresolved, not assumed.
   **Classification:** Migration required.
 - [ ] **P2 — Build a parity fixture specification.** Define synthetic users,
   groups, profiles, sharing modes, friendships, content, and media examples.
@@ -242,6 +246,10 @@ a partial read-only application does not establish final workload efficiency.
   **Classification:** Retirement required.
 - [ ] **A2 — Replace user and group administration.** Create/edit/deactivate
   users, set/reset passwords, and manage groups and approved privilege grants.
+  Include existing DRF Token administration: metadata inspection, separately
+  authorized issuance and revocation, nonsecret target references, and credential
+  redaction. EX-003's admin contracts and named `ADMIN-*` target cases define the
+  required workflow/security invariants without selecting a frontend.
   Preserve group names consumed by clients. **Done:** supported existing user
   workflows work end to end, unauthorized privilege changes fail, last-admin
   protection works, and account/password changes apply the chosen session/token
@@ -252,7 +260,9 @@ a partial read-only application does not establish final workload efficiency.
   successful admin writes, including A2 operations, have a minimal attributable
   record committed consistently with the change and a basic way for authorized
   operators to inspect it. Preserve existing Django admin log records without
-  assuming identical storage for new records. Secrets, passwords, raw credentials,
+  assuming identical storage for new records; redact credential-bearing legacy
+  object representations on display. Custom/bulk action writes need explicit
+  attribution, not an assumption that form logging covers them. Secrets, passwords, raw credentials,
   and signed URLs are excluded. Retention/access rules are explicit. Rich history
   search/diffs/export belong to A9. Depends on A1.
   **Classification:** Retirement required.
@@ -268,9 +278,11 @@ a partial read-only application does not establish final workload efficiency.
   **Classification:** Migration required.
 - [ ] **C2 — Implement person/profile linking services.** Cover registration
   profiles, self-editing, claiming, missing-profile creation, and authorized
-  admin linking/relinking. **Done:** uniqueness and identity-link rules hold;
+  admin linking/relinking plus safe person deletion. **Done:** uniqueness and identity-link rules hold;
   linking/relinking updates historical derived access for both old and new
-  identities atomically. Depends on C1, D4.
+  identities atomically; failed validation leaves no partial link; person deletion
+  revokes obsolete derived access while preserving unrelated valid grants.
+  Named target regressions are linked in the compatibility catalog. Depends on C1, D4.
   **Classification:** Migration required.
 - [ ] **C3 — Implement friendship services.** Cover requests, reciprocal
   acceptance, rejection of duplicates/self-friendship, and removal. **Done:**
@@ -533,7 +545,7 @@ Suggested sequence when implementation resumes:
 6. Schedule N2/A9/A10 separately if their value warrants the operational cost.
 
 Some workstreams can overlap once prerequisites are complete. No required task
-depends on a follow-up task. EX-002 is ready for review; later increments require
+depends on a follow-up task. EX-003 is ready for review; later increments require
 individual authorization. Admin architecture D9 does not block the proof.
 
 ## Required retirement gate

@@ -1,7 +1,8 @@
 # EX-002: Ray API contract inventory
 
-Status: ready for review. Parent P1 remains open until EX-003 completes the
-administrative/deployment inventory. No Goravel implementation or production
+Status: EX-002 approved and committed as `b2f370f`; EX-003 adds the
+[administrative/deployment inventory](admin-contracts.md) and explicit defect
+regression ownership. No Goravel implementation or production
 change is included. Admin frontend/shared-framework selection remains deferred
 under D9 and is independent of the compatibility proof.
 
@@ -15,7 +16,9 @@ installed versions or environment settings.
 - [Machine-readable inventory](api-contracts.json): 32 canonical public/auxiliary
   route groups, methods/success statuses, 13 serializer field maps, router format
   aliases, deletion relations, registered admin models, 20 source fingerprints,
-  and **79 compatibility cases** (53 observed, 26 pending verification).
+  and the original **79 compatibility cases** (53 observed, 26 pending
+  verification). EX-003 extends the catalog to **89 cases**, adding four observed
+  admin workflows and six required admin regression specifications.
 - [Observed responses](api-contract-observations.json): synthetic requests,
   statuses, body types, selected headers, cookie attributes, and state effects.
   Eight observations characterize existing defects; they are not migration
@@ -47,9 +50,12 @@ Evidence labels in the JSON are deliberately independent of migration dispositio
 | `inferred` | Expected from composed framework/source behavior; a fixture must still exercise it |
 | `unresolved` | Policy, deployment configuration, or an unverified branch remains open |
 
-`preserve` cases are candidate compatibility requirements; review-classified
-cases have `target_status: null` until a decision establishes safe expected
-behavior. A status-only match is insufficient: bodies, headers, permissions,
+`preserve` cases are candidate compatibility requirements. Version 2 separates
+`legacy_expectation` from `target_expectation` for every confirmed defect and
+links each to a named, not-yet-implemented Go regression and owning task.
+Intentional corrections can have a concrete target status or an unresolved
+wire detail under D4/D9; a null status is not a wildcard passing expectation.
+A status-only match is insufficient: bodies, headers, permissions,
 relation changes, and transaction outcomes also matter.
 
 ## Route and response map
@@ -308,7 +314,7 @@ extend this census with deployment/workflow usage evidence, not rediscover it.
 | --- | --- |
 | Users (`RayUserAdmin`) | Inherited create/edit/password forms, active/staff/superuser flags, groups/direct permissions; search and filters; linked-person column/inline; create-missing-profiles action |
 | Groups (Django registration) | Group CRUD and permission assignment; preserve group names consumed by clients |
-| Tokens (DRF `TokenProxy`) | Token/user/created listing, user search and created filter, token administration through inherited forms/actions; define safe replacement issuance/revocation/redaction policy |
+| Tokens (DRF `TokenProxy`) | Token/user/created listing, user search and created filter; individual forms/deletion, not bulk actions (`actions=None`); current object lookup uses user ID; define safe replacement issuance/revocation/redaction policy |
 | People | Search name/linked username/email; edit name/note/photo/link/creator; creation-date filter |
 | Moments | Type/kind/date/author/visibility list, filters, text search; photo/tag/access inline editing |
 | Comments/reactions | List/detail/edit/delete through registered model admin, beyond the narrower public reaction API |
@@ -344,8 +350,10 @@ permission and privacy denials as carefully as successful reads/writes.
 
 `proof_case_ids` selects the early authentication/feed/detail candidates. Add the
 full visibility and tie-order matrices before G3 closes; observed one-row feeds
-are insufficient proof of complete ordering. `target_status: null` means review
-required, not “ignore this case.” Negative cases must never be silently skipped.
+are insufficient proof of complete ordering. `target_status: null` means an
+unresolved wire detail, not “ignore this case.” Required state/security assertions
+still apply; resolve exact public statuses and the eventual admin contract before
+closing the owning task. Negative cases must never be silently skipped.
 
 Pending cases cover friend transitions/backfill/revocation, registration/invites,
 conversion/calendar edges, real uploads/replacement/deletion, notification caps,
@@ -353,7 +361,8 @@ push ownership, CORS, relational validation, and client auth-status handling.
 No proof milestone, full compatibility suite, fixture generator, or resource
 measurement has been completed by this inventory.
 
-EX-002 review checkpoint: source/metadata inventory and 53 isolated observations
-are complete. Next EX-003 (small): finish administrative/deployment contracts,
-reusing this census while leaving D9 open. EX-005 implements reusable fixtures
-after its prerequisites; do not scaffold `ray-go/` before EX-008 is authorized.
+EX-002's 53 isolated observations remain unchanged. EX-003 completes the workflow
+and deployment inventory in [admin contracts](admin-contracts.md), flags immediate
+human review, and specifies target regressions without implementing Go tests or
+changing Django. EX-005 implements reusable fixtures after its prerequisites;
+do not scaffold `ray-go/` before EX-008 is authorized.

@@ -7,8 +7,9 @@ includes release classifications, task dependencies, memory-efficiency measureme
 and the required admin replacement (frontend/shared toolkit deferred). The planned
 backend lives in `ray-go/`; SQLite, systemd, and nginx are retained. EX-001's
 [Quickmill source inventory](docs/migration/quickmill-reuse.md) is committed;
-EX-002's [API contract inventory](docs/migration/api-contracts.md) is ready for
-review. Ray runtime implementation has not started.
+EX-002's [API contract inventory](docs/migration/api-contracts.md) is committed;
+EX-003's [administrative/deployment contracts](docs/migration/admin-contracts.md)
+are ready for review. Ray runtime implementation has not started.
 Use the companion [execution increments](docs/goravel-execution-plan.md) and
 [progress log](docs/goravel-progress.md) to authorize and resume one bounded session
 at a time.
@@ -138,7 +139,12 @@ Deploy tree assumed: **`/opt/ray`**. Gunicorn runs from **`deploy/ray.service`**
 
    With nginx as above, the built files belong at **`/opt/ray/ray-web/dist`**. No `VITE_API_URL` is required if the site and API share **https://ray.wright5.us** (the app uses `window.location.origin` in production).
 
-9. **SQLite**: Default DB is `db.sqlite3` in the project root — **back it up** (copy/backup) before upgrades. For heavier load, switch to Postgres later and point `DATABASES` in `config/settings.py` via environment variables.
+9. **SQLite**: Retain `/opt/ray/db.sqlite3` (verified from the deployed configuration).
+   Take a consistent SQLite backup and media snapshot before upgrades, using a
+   procedure appropriate to the active journal/WAL mode. A raw file copy while
+   writes are in progress is not an established backup procedure. Restore and
+   integrity verification are required migration rehearsals; no database-engine
+   change is part of the Goravel migration.
 
 ### Private S3 media storage
 

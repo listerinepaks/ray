@@ -1,6 +1,6 @@
 # Goravel migration progress
 
-Status: EX-002 approved for commit; EX-003 authorized and starting.
+Status: EX-003 approved for commit; EX-004 authorized and starting.
 No later increment is authorized. Ray runtime implementation has not started.
 Quickmill remains the primary project; Ray can advance one authorized increment
 at a time. Last execution update: 2026-12-23.
@@ -9,9 +9,10 @@ at a time. Last execution update: 2026-12-23.
 - Session objectives, prerequisites, commands, and stopping points:
   [execution plan](goravel-execution-plan.md).
 - Completed: **EX-001** committed as `aa57d1709418c84c47dfc564732e2787556a1acf`;
-  **EX-002** [contract inventory](migration/api-contracts.md) approved for commit.
-- Current increment: **EX-003**, administrative/deployment contracts and explicit
-  legacy/target defect expectations. No `ray-go/` application has been created.
+  **EX-002** committed as `b2f370ff32d812a617fdbf592f85536c15af89de`.
+- Current increment: **EX-004**, scoped implementation conventions, dependency
+  choices, and a separate production-exposure review register. No `ray-go/`
+  application has been created.
 
 ## Decisions and blockers
 
@@ -38,28 +39,27 @@ when needed rather than take shortcuts to fit a session.
   Its documented Takin PSS is not directly comparable with Ray service memory.
 - A comparable isolated Linux measurement host/service has not been selected.
   Historical Takin memory figures are context, not controlled benchmark results.
-- All 40 parent tasks remain unchecked. Increment completion closes only its
-  stated slice; close a parent after all its acceptance criteria are verified.
-- EX-002 records eight observed defects and an auth-status/client mismatch.
-  Resolve intended behavior through its case register; do not preserve defective
-  outcomes as Go goldens. D9 remains deferred; no admin framework selected.
+- P1 inventory complete; 39 other parent tasks remain open. Completion of an
+  inventory is not implementation or proof of production safety.
+- [Production remediation review](migration/admin-contracts.md#production-remediation-review)
+  flags stale grants, claiming, notifications and restricted-staff/token risks.
+  Actual exposure remains unassessed; Django remediation needs separate authority.
 
 ## Verification and review state
 
-Planning-only validation passed: 86 unique increments have all requested fields;
-all 40 parent tasks are mapped; prerequisites are valid and acyclic; required
-increments do not depend on follow-ups; local document links resolve. Whitespace
-checks passed. EX-001 source inspection is committed. EX-002 adds 32 canonical
-public/auxiliary route groups, 79 case specifications, installed-framework metadata,
-and 53 passing isolated current-Django characterization probes (eight deliberately
-record existing defects). Full compatibility tests and resource measurements have
-not run. No Goravel backend or deployment changed. EX-002 remains uncommitted.
+The 86-increment plan and 40-parent mapping remain intact. EX-002's original
+53 isolated API observations/probe script are preserved unchanged from its
+commit. Catalog v2 now has 89 cases: all eight original defects have separate
+legacy/target assertions and named planned Go regressions with task ownership;
+ten admin cases add permission/group/token/attribution coverage. Go tests are
+specified, not implemented or passed.
 
-EX-002 verification: `.venv/bin/python -B docs/migration/api-contract-probes.py
---output /tmp/ray-api-observations.json` (53 observed cases); route/serializer,
-source-fingerprint, case/reference and Markdown/JSON consistency checks;
-`git diff --check`. Setup is in-memory SQLite, temporary local media, and mocked
-push. The report records limitations and the source-only/pending branches.
+EX-003 verification: `.venv/bin/python -B docs/migration/admin-contract-probes.py
+--output /tmp/ray-admin-behavior.json` passed four HTTP/state characterizations
+and 44 admission/resource method combinations. This characterizes current gaps,
+not target correctness. JSON/reference/ownership/hash and whitespace checks pass.
+No application source, production database/configuration, deployment, or resource
+measurement changed. EX-003 is uncommitted; detailed evidence is in its inventory.
 
 ## Increment record
 
@@ -69,7 +69,8 @@ keep this file concise. Never mark an unrun command as passing.
 | Increment | Status/date | Evidence and verification | Review/commit | Remaining issue / next increment |
 | --- | --- | --- | --- | --- |
 | EX-001 | Committed / 2026-12-23 | [Inventory](migration/quickmill-reuse.md); source inspection, no runtime verification required | `aa57d17` | User approved reported outcome/approach, not independent verification of the 27 references |
-| EX-002 | Approved / 2026-12-23 | [Inventory and verification](migration/api-contracts.md); [79 cases](migration/api-contracts.json); 53 isolated observations and eight current defects | Approved for commit; hash follows in EX-003 update | User approved reported outcome, not independent catalog/probe inspection; production exposure remains unassessed |
+| EX-002 | Committed / 2026-12-23 | [Inventory](migration/api-contracts.md); 79 original cases, 53 observations, eight current defects | `b2f370f` | User approved reported outcome, not independent catalog/probe inspection; production exposure unassessed |
+| EX-003 | Approved / 2026-12-23 | [Admin/deployment inventory](migration/admin-contracts.md); catalog v2 ownership/dual expectations; four HTTP + 44 method checks | Approved for commit; hash follows in EX-004 update | User approved reported results, not independent catalog/permission/production inspection; D9 deferred |
 
 Statuses: authorized, in progress, blocked, ready for review, committed. A
 verified increment may be ready for review without being committed. Record the

@@ -1,0 +1,637 @@
+{
+  "behavior": [
+    {
+      "case_id": "ADMIN-VIEW-ONLY-PROFILE-ACTION",
+      "status": 302,
+      "precondition": "active staff with auth.view_user only; target has no linked Person",
+      "profile_created": true,
+      "change_permission": false,
+      "change_log_count": 0
+    },
+    {
+      "case_id": "ADMIN-PROFILE-ACTION-ATTRIBUTION",
+      "status": 302,
+      "precondition": "staff with auth.view_user and auth.change_user; second target has no linked Person",
+      "profile_created": true,
+      "change_log_count": 0
+    },
+    {
+      "case_id": "ADMIN-TOKEN-LIST-CREDENTIAL",
+      "status": 200,
+      "precondition": "staff has authtoken.view_tokenproxy",
+      "contains_full_token": true
+    },
+    {
+      "case_id": "ADMIN-TOKEN-REVOCATION",
+      "status": 302,
+      "precondition": "staff has authtoken.delete_tokenproxy; path uses user id",
+      "token_exists_after": false,
+      "log_includes_token": true
+    }
+  ],
+  "environment": {
+    "database": ":memory:",
+    "media": "temporary",
+    "client": "Django test client, HTTPS flag; no real browser or nginx",
+    "production_access": false,
+    "sentry": "disabled",
+    "tokens": "synthetic values omitted from output"
+  },
+  "schema_version": 1,
+  "source_revision": "b2f370ff32d812a617fdbf592f85536c15af89de",
+  "frameworks": {
+    "django": "5.2.13",
+    "drf": "3.17.1"
+  },
+  "method_probes": {
+    "admission": [
+      {
+        "active": false,
+        "staff": false,
+        "allowed": false
+      },
+      {
+        "active": false,
+        "staff": true,
+        "allowed": false
+      },
+      {
+        "active": true,
+        "staff": false,
+        "allowed": false
+      },
+      {
+        "active": true,
+        "staff": true,
+        "allowed": true
+      }
+    ],
+    "models": [
+      {
+        "model": "auth.Group",
+        "model_name": "group",
+        "permission_prefix": "auth.",
+        "display": [
+          "__str__"
+        ],
+        "search_fields": [
+          "name"
+        ],
+        "filters": [],
+        "actions": [
+          "delete_selected"
+        ],
+        "fields": null,
+        "readonly_fields": [],
+        "list_per_page": 100,
+        "inlines": [],
+        "permission_probes": [
+          {
+            "grant": null,
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "view",
+            "view": true,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "change",
+            "view": true,
+            "add": false,
+            "change": true,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "add",
+            "view": false,
+            "add": true,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "delete",
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": true,
+            "actions": [
+              "delete_selected"
+            ]
+          }
+        ]
+      },
+      {
+        "model": "authtoken.TokenProxy",
+        "model_name": "tokenproxy",
+        "permission_prefix": "authtoken.",
+        "display": [
+          "key",
+          "user",
+          "created"
+        ],
+        "search_fields": [
+          "user__username"
+        ],
+        "filters": [
+          "created"
+        ],
+        "actions": [],
+        "fields": [
+          "user"
+        ],
+        "readonly_fields": [],
+        "list_per_page": 100,
+        "inlines": [],
+        "permission_probes": [
+          {
+            "grant": null,
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "view",
+            "view": true,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "change",
+            "view": true,
+            "add": false,
+            "change": true,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "add",
+            "view": false,
+            "add": true,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "delete",
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": true,
+            "actions": []
+          }
+        ]
+      },
+      {
+        "model": "auth.User",
+        "model_name": "user",
+        "permission_prefix": "auth.",
+        "display": [
+          "username",
+          "email",
+          "first_name",
+          "last_name",
+          "is_staff",
+          "linked_person"
+        ],
+        "search_fields": [
+          "username",
+          "first_name",
+          "last_name",
+          "email"
+        ],
+        "filters": [
+          "is_staff",
+          "is_superuser",
+          "is_active",
+          "groups"
+        ],
+        "actions": [
+          "delete_selected",
+          "create_missing_person_profiles"
+        ],
+        "fields": null,
+        "readonly_fields": [],
+        "list_per_page": 100,
+        "inlines": [
+          "PersonProfileInline"
+        ],
+        "permission_probes": [
+          {
+            "grant": null,
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": [
+              "create_missing_person_profiles"
+            ]
+          },
+          {
+            "grant": "view",
+            "view": true,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": [
+              "create_missing_person_profiles"
+            ]
+          },
+          {
+            "grant": "change",
+            "view": true,
+            "add": false,
+            "change": true,
+            "delete": false,
+            "actions": [
+              "create_missing_person_profiles"
+            ]
+          },
+          {
+            "grant": "add",
+            "view": false,
+            "add": true,
+            "change": false,
+            "delete": false,
+            "actions": [
+              "create_missing_person_profiles"
+            ]
+          },
+          {
+            "grant": "delete",
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": true,
+            "actions": [
+              "delete_selected",
+              "create_missing_person_profiles"
+            ]
+          }
+        ]
+      },
+      {
+        "model": "moments.Person",
+        "model_name": "person",
+        "permission_prefix": "moments.",
+        "display": [
+          "id",
+          "name",
+          "created_by",
+          "linked_user",
+          "created_at"
+        ],
+        "search_fields": [
+          "name",
+          "linked_user__username",
+          "linked_user__email"
+        ],
+        "filters": [
+          "created_at"
+        ],
+        "actions": [
+          "delete_selected"
+        ],
+        "fields": null,
+        "readonly_fields": [],
+        "list_per_page": 100,
+        "inlines": [],
+        "permission_probes": [
+          {
+            "grant": null,
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "view",
+            "view": true,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "change",
+            "view": true,
+            "add": false,
+            "change": true,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "add",
+            "view": false,
+            "add": true,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "delete",
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": true,
+            "actions": [
+              "delete_selected"
+            ]
+          }
+        ]
+      },
+      {
+        "model": "moments.Moment",
+        "model_name": "moment",
+        "permission_prefix": "moments.",
+        "display": [
+          "id",
+          "moment_type",
+          "kind",
+          "date",
+          "author",
+          "visibility_mode",
+          "created_at"
+        ],
+        "search_fields": [
+          "title",
+          "bible_verse",
+          "reflection",
+          "location_name"
+        ],
+        "filters": [
+          "moment_type",
+          "kind",
+          "visibility_mode"
+        ],
+        "actions": [
+          "delete_selected"
+        ],
+        "fields": null,
+        "readonly_fields": [],
+        "list_per_page": 100,
+        "inlines": [
+          "MomentPhotoInline",
+          "MomentPersonInline",
+          "MomentAccessInline"
+        ],
+        "permission_probes": [
+          {
+            "grant": null,
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "view",
+            "view": true,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "change",
+            "view": true,
+            "add": false,
+            "change": true,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "add",
+            "view": false,
+            "add": true,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "delete",
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": true,
+            "actions": [
+              "delete_selected"
+            ]
+          }
+        ]
+      },
+      {
+        "model": "moments.Comment",
+        "model_name": "comment",
+        "permission_prefix": "moments.",
+        "display": [
+          "id",
+          "moment",
+          "author",
+          "created_at"
+        ],
+        "search_fields": [],
+        "filters": [],
+        "actions": [
+          "delete_selected"
+        ],
+        "fields": null,
+        "readonly_fields": [],
+        "list_per_page": 100,
+        "inlines": [],
+        "permission_probes": [
+          {
+            "grant": null,
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "view",
+            "view": true,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "change",
+            "view": true,
+            "add": false,
+            "change": true,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "add",
+            "view": false,
+            "add": true,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "delete",
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": true,
+            "actions": [
+              "delete_selected"
+            ]
+          }
+        ]
+      },
+      {
+        "model": "moments.Reaction",
+        "model_name": "reaction",
+        "permission_prefix": "moments.",
+        "display": [
+          "id",
+          "moment",
+          "user",
+          "type",
+          "created_at"
+        ],
+        "search_fields": [],
+        "filters": [],
+        "actions": [
+          "delete_selected"
+        ],
+        "fields": null,
+        "readonly_fields": [],
+        "list_per_page": 100,
+        "inlines": [],
+        "permission_probes": [
+          {
+            "grant": null,
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "view",
+            "view": true,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "change",
+            "view": true,
+            "add": false,
+            "change": true,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "add",
+            "view": false,
+            "add": true,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "delete",
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": true,
+            "actions": [
+              "delete_selected"
+            ]
+          }
+        ]
+      },
+      {
+        "model": "moments.Friendship",
+        "model_name": "friendship",
+        "permission_prefix": "moments.",
+        "display": [
+          "id",
+          "requester",
+          "addressee",
+          "status",
+          "created_at",
+          "accepted_at"
+        ],
+        "search_fields": [],
+        "filters": [
+          "status"
+        ],
+        "actions": [
+          "delete_selected"
+        ],
+        "fields": null,
+        "readonly_fields": [],
+        "list_per_page": 100,
+        "inlines": [],
+        "permission_probes": [
+          {
+            "grant": null,
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "view",
+            "view": true,
+            "add": false,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "change",
+            "view": true,
+            "add": false,
+            "change": true,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "add",
+            "view": false,
+            "add": true,
+            "change": false,
+            "delete": false,
+            "actions": []
+          },
+          {
+            "grant": "delete",
+            "view": false,
+            "add": false,
+            "change": false,
+            "delete": true,
+            "actions": [
+              "delete_selected"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "source_scope": "Local installed admin method probes and four isolated HTTP/state cases; no production assessment."
+}
