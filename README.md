@@ -2,6 +2,16 @@
 
 Django + DRF API for sunrise and sunset moments, plus a small Vite + React app (`ray-web`).
 
+The proposed [Goravel migration implementation plan](docs/goravel-migration-plan.md)
+includes release classifications, task dependencies, memory-efficiency measurements,
+and the required admin replacement (frontend/shared toolkit deferred). The planned
+backend lives in `ray-go/`; SQLite, systemd, and nginx are retained. EX-001's
+[Quickmill source inventory](docs/migration/quickmill-reuse.md) is ready for review;
+Ray runtime implementation has not started.
+Use the companion [execution increments](docs/goravel-execution-plan.md) and
+[progress log](docs/goravel-progress.md) to authorize and resume one bounded session
+at a time.
+
 ## API setup
 
 ```bash
