@@ -1,0 +1,71 @@
+{
+  "scope": "Preliminary local scaffold process RSS only; not a Django comparison or service-accounting result",
+  "host": {
+    "os": "Darwin",
+    "release": "27.2.0",
+    "architecture": "arm64"
+  },
+  "binary_sha256": "f4c43c722c96fc5935619e2152663e31b58ad8c90f90e53849d08b4fa8234b86",
+  "database": "disabled; empty framework",
+  "workload": "startup liveness/readiness probes, one second settling, ten RSS samples 0.5s apart, no requests during sampling",
+  "metric": "ps process RSS KiB",
+  "samples": [
+    {
+      "elapsed_s": 1.78,
+      "rss_kib": 33248
+    },
+    {
+      "elapsed_s": 2.294,
+      "rss_kib": 33248
+    },
+    {
+      "elapsed_s": 2.802,
+      "rss_kib": 33248
+    },
+    {
+      "elapsed_s": 3.307,
+      "rss_kib": 33248
+    },
+    {
+      "elapsed_s": 3.849,
+      "rss_kib": 33248
+    },
+    {
+      "elapsed_s": 4.359,
+      "rss_kib": 33248
+    },
+    {
+      "elapsed_s": 4.867,
+      "rss_kib": 33248
+    },
+    {
+      "elapsed_s": 5.378,
+      "rss_kib": 33248
+    },
+    {
+      "elapsed_s": 5.888,
+      "rss_kib": 33248
+    },
+    {
+      "elapsed_s": 6.395,
+      "rss_kib": 33248
+    }
+  ],
+  "rss_mib": {
+    "minimum": 32.46875,
+    "median": 32.46875,
+    "maximum_sample": 32.46875
+  },
+  "sigterm_exit": 0,
+  "limitations": [
+    "Single short macOS/native run; caches uncontrolled",
+    "No sustained/peak/media/admin workloads",
+    "RSS includes shared/file-backed memory; no systemd accounting or Go heap attribution",
+    "GOGC/GOMEMLIMIT inherited defaults unless recorded in runtime_environment"
+  ],
+  "runtime_environment": {
+    "GOGC": "unset",
+    "GOMEMLIMIT": "unset",
+    "GOMAXPROCS": "unset"
+  }
+}

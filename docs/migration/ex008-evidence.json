@@ -1,0 +1,86 @@
+{
+  "increment": "EX-008",
+  "date": "2026-12-24",
+  "status": "ready_for_review",
+  "toolchain": "go1.27.5 darwin/arm64",
+  "ex005_commit": "c7c9de8",
+  "source_sha256": {
+    "ray-go/app/http/controllers/health.go": "b3a7f25320dca71bddc5f19c61b7095c4854c9f5d1189634b35d2491b39fa99b",
+    "ray-go/app/http/middleware/observe.go": "2efdfc982cf3a6c1970fbd51fc613091222c910521411807b89ae9d0b69d53ad",
+    "ray-go/app/http/middleware/observe_test.go": "5dd54d7e7d19978f6e68ebb123cb6b38f5c61e6c5cb097f1d85ebd4a3fb2e002",
+    "ray-go/app/observability/log.go": "4bb584a54afae237ca15211b93f80dbdd16ccd3f29764469dfbd5d6ae948f488",
+    "ray-go/app/runtime/database_target.go": "6c574992e94fd5046539b10914d5693694063f6b017338c9a51128954b1e218e",
+    "ray-go/app/runtime/database_target_test.go": "5b7c881855241fe43ff7176e308950531408ec506fc92a695db50b178791ff3c",
+    "ray-go/app/runtime/server.go": "4c7ad5df1546fb546ad712059e9f781bd83932afcbc7644940f3deee041c07a2",
+    "ray-go/app/runtime/server_test.go": "df72e6ce3d7eaf853c928141dbe3e9aa1f955275d0519bbd78aae22dbbe22d7e",
+    "ray-go/bootstrap/app.go": "63462d0785af2a571c609cbfdc1c469be944fb6fec0884ee2afcbad0431dd6e6",
+    "ray-go/bootstrap/app_test.go": "a71f28e7b2215d748cb4c3ce2bf4185c85c64db626fee6131ecf5b909decedc8",
+    "ray-go/bootstrap/providers.go": "c12b9eae8ee0064f3f58bb6b824bab67f83c94c90d9bd756c11e402afbfec470",
+    "ray-go/config/environment.go": "e8f9302010ee86721766b2a75cd813c3d32147a6e2dc837665d47b0f8a7eb3e4",
+    "ray-go/config/environment_test.go": "0b36e0e45446726d3f8a43a286c5c0d05ddc4eb2365a25f4b71f9bdb46679343",
+    "ray-go/config/framework.go": "8fdd52ccb4fd8c6245b5ae005408239aa01d0d8eef8bcd5c09ee5d22750f2d48",
+    "ray-go/go.mod": "02152bd2b07b30375770684ed1d8ecd97a350593cff93c66b0e6a117dffb126f",
+    "ray-go/go.sum": "6655121bf2fa6a5d849ca8d4ce50b1bffc833805b50c331ddaaeed1b26916d27",
+    "ray-go/main.go": "5e9133372a721289b5627b7953affcb1a59b21dd8fe6c2b928fc177af6cc94af",
+    "ray-go/main_test.go": "17955f8213f7074820ee13a8846aba93761484edf8e2f6034d63a64e256e2556",
+    "ray-go/routes/web.go": "8b4c1fd52162401e9859a138d03e455d96c0bddfd4c9c07eb7e4e6741a1066da",
+    "ray-go/scripts/build-linux.sh": "57372ed009f486a939d3934d7e008b55820414372b273b9969ebfe0f902ec7d5",
+    "ray-go/scripts/idle-smoke.py": "9d640be664c4d4a6b37b8775f71048853c398b39bfa77dc66a8bb09079331651"
+  },
+  "verification": {
+    "cgo_free_native_tests": [
+      "TestProcessBootHealthAndSIGTERM",
+      "TestRequestLoggingExcludesCredentialsAndPanicValues",
+      "TestDatabaseIsolation",
+      "TestGracefulShutdownDrainsInFlight",
+      "TestShutdownDeadlineIsAnError",
+      "TestSQLiteScaffoldHealthAndProviders",
+      "TestConfigurationRejectsUnsafeInputs",
+      "TestEnvironmentPrecedenceAndSafeErrors"
+    ],
+    "race_tests": [
+      "TestProcessBootHealthAndSIGTERM",
+      "TestRequestLoggingExcludesCredentialsAndPanicValues",
+      "TestDatabaseIsolation",
+      "TestGracefulShutdownDrainsInFlight",
+      "TestShutdownDeadlineIsAnError",
+      "TestSQLiteScaffoldHealthAndProviders",
+      "TestConfigurationRejectsUnsafeInputs",
+      "TestEnvironmentPrecedenceAndSafeErrors"
+    ],
+    "go_vet": "PASS",
+    "go_mod_verify": "PASS",
+    "clean_copy_build": "PASS",
+    "linux_amd64_and_arm64": "PASS: statically linked ELF; not executed",
+    "amd64_repeated_build": "PASS: byte-identical",
+    "clean_copy_process_test": "PASS: empty/SQLite health and SIGTERM"
+  },
+  "builds": {
+    "linux_amd64_sha256": "9c41538cc803d1a3885ac77f8eaa92ec4cf7c4f449bc472358ebb2eaf55b628b",
+    "linux_arm64_sha256": "4908f10b98b4cab960ad65d32a745cf809809a30576af49e9e3a5e6a36f36ca5",
+    "native_sha256": "f4c43c722c96fc5935619e2152663e31b58ad8c90f90e53849d08b4fa8234b86"
+  },
+  "vulnerability_scan": {
+    "command": "govulncheck -format=json ./...",
+    "scanner_config": {
+      "protocol_version": "v1.0.0",
+      "scanner_name": "govulncheck",
+      "scanner_version": "v1.11.0",
+      "db": "https://vuln.go.dev",
+      "db_last_modified": "2026-12-16T21:59:06Z",
+      "go_version": "go1.27.5",
+      "scan_level": "symbol",
+      "scan_mode": "source"
+    },
+    "exit_code": 0,
+    "findings": [],
+    "raw_report_sha256": "74174ff67a57523f9a5e2a3536d67fb03da47b504358b64a644494e3a8b34632",
+    "scope": "Source/module/package/symbol scan of current scaffold; not a security audit or future guarantee"
+  },
+  "limits": [
+    "No Linux execution or Takin/production inspection",
+    "No Django comparison or formal service memory measurement",
+    "EX-006/007 pending; EX-015 prerequisites unchanged",
+    "D9 deferred; no domain behavior or additional persistent services"
+  ]
+}

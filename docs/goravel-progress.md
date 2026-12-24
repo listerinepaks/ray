@@ -1,7 +1,7 @@
 # Goravel migration progress
 
-Status: EX-004 committed; EX-005 complete and ready for review, uncommitted.
-No later increment is authorized. Ray backend runtime implementation has not started.
+Status: EX-005 committed; EX-008 complete and ready for review, uncommitted.
+No later increment is authorized. Health-only backend exists; no Ray domain API.
 Quickmill remains the primary project; Ray can advance one authorized increment
 at a time. Last execution update: 2026-12-24.
 
@@ -11,15 +11,17 @@ at a time. Last execution update: 2026-12-24.
 - Completed: **EX-001** committed as `aa57d1709418c84c47dfc564732e2787556a1acf`;
   **EX-002** committed as `b2f370ff32d812a617fdbf592f85536c15af89de`;
   **EX-003** committed as `51894120fab601b36c9ec2d777f7200bf5c329cf`;
-  **EX-004** committed as `3f946ad` (user approved reported verification,
-  without independent source inspection).
-- Current increment: **EX-005**, [fixture contract/verification](migration/fixtures.md),
-  [generator](../scripts/migration/fixtures.py) and explicit 89-case mappings.
-  No `ray-go/` application has been created.
-- Recommended next increment, awaiting authorization: **EX-008 — scaffold the
-  pinned Goravel app**, small complexity, now dependency-eligible. This brings
-  forward app scaffolding without bypassing EX-006 resource protocol (medium)
-  or EX-007 controlled Linux baseline, both still required before EX-015.
+  **EX-004** committed as `3f946ad`;
+  **EX-005** committed as `c7c9de8` (user approved reported verification and
+  prerequisite assessment without independent source/plan inspection).
+- Current increment: **EX-008**, [application](../ray-go/README.md),
+  [scaffold report](migration/scaffold.md) and [evidence](migration/ex008-evidence.json).
+- Next recommended increment, awaiting authorization: **EX-009 — SQLite
+  configuration/health verification**, medium. It extends the authorized EX-008
+  foundation rather than recreating health/guards. EX-006 remains not started
+  (eligible, unauthorized); EX-007 remains blocked on EX-006 and an isolated Linux
+  host. **No gate was bypassed:** EX-008 required completed EX-004; EX-015 still
+  requires EX-007 and EX-014, and EX-020 still requires the controlled baseline.
 
 ## Decisions and blockers
 
@@ -51,7 +53,8 @@ when needed rather than take shortcuts to fit a session.
   Its documented Takin PSS is not directly comparable with Ray service memory.
 - A comparable isolated Linux measurement host/service has not been selected.
   Historical Takin memory figures are context, not controlled benchmark results.
-- P1 inventory, P2 fixtures and P4 conventions complete; 37 other parent tasks remain open.
+- P1 inventory, P2 fixtures, P4 conventions and G1 foundation complete;
+  36 other parent tasks remain open. G2 and E1–E3 remain outstanding.
   P3 remains open for unresolved decisions. Documentation completion is not
   implementation or proof of production safety.
 - The independent production register tracks 13 findings/review areas, with
@@ -65,8 +68,9 @@ The 86-increment plan and 40-parent mapping remain intact. EX-002's original
 53 isolated API observations/probe script are preserved unchanged from its
 commit. Catalog v2 now has 89 cases: all eight original defects have separate
 legacy/target assertions and named planned Go regressions with task ownership;
-ten admin cases add permission/group/token/attribution coverage. Go tests are
-specified, not implemented or passed.
+ten admin cases add permission/group/token/attribution coverage. Those target Go
+regression tests remain specified, not implemented/passed; scaffold tests below
+are a separate foundation suite.
 
 EX-003 verification: `.venv/bin/python -B docs/migration/admin-contract-probes.py
 --output /tmp/ray-admin-behavior.json` passed four HTTP/state characterizations
@@ -75,10 +79,10 @@ not target correctness. JSON/reference/ownership/hash and whitespace checks pass
 No application source, production database/configuration, deployment, or resource
 measurement changed. EX-003 is committed; detailed evidence is in its inventory.
 
-EX-004's default/CGO-free local smoke passed; exact commands, inputs, results and
-limits are preserved in [dependency decisions](migration/decisions.md) and
-[evidence](migration/dependency-check/evidence.json). Goravel boot, Linux/Takin,
-resource, race and full dependency scans remain unverified; D9 stays deferred.
+EX-004's default/CGO-free local smoke passed; preserved in
+[dependency decisions](migration/decisions.md). EX-008 now verifies actual boot,
+native race tests, Linux cross-builds and a source dependency scan; Linux/Takin
+execution/deployment and formal resource evidence remain unverified. D9 deferred.
 
 EX-005 verification (2026-12-24): `.venv/bin/python -B -m unittest discover -s
 scripts/migration/tests -p test_fixtures.py -v` passed **9 tests**. Includes
@@ -92,8 +96,27 @@ checked with `--output` / `--check`; its `--reset --copy django`, full reset and
 post-reset pristine checks passed. SQLite integrity/foreign-key, local link,
 source fingerprint, count and whitespace checks pass. Source/catalog/observations
 remain unchanged. Synthetic-only artifact versions: Django 5.2.13, DRF 3.17.1,
-Pillow 12.2.0, Python SQLite 3.54.1. No production access, app scaffold or shared
-package extraction. Suggested commit: `test(ray): add deterministic migration compatibility fixtures`.
+Pillow 12.2.0, Python SQLite 3.54.1. EX-005 involved no production access, app
+scaffold or shared package extraction. Committed as `c7c9de8`.
+
+EX-008 verification (2026-12-24): from `ray-go/`, `CGO_ENABLED=0 go test
+-mod=readonly ./... -count=1 -v` and `CGO_ENABLED=1 go test -race -mod=readonly
+./... -count=1 -v` passed all **eight named tests** plus subtests. `go vet ./...`
+and `go mod verify` passed. Go 1.27.5 at `/Users/jwright/sdk/go/bin/go` used the
+same temporary caches as EX-004. Actual process health/SIGTERM passed in empty
+and SQLite modes, including from a clean source copy without env/Git artifacts.
+The Linux build script produced static CGO-free amd64 and arm64 ELF binaries;
+repeat amd64 builds were byte-identical. `govulncheck v1.11.0 -format=json ./...`
+exited 0 with no findings. Network/loopback verification needed approved sandbox
+escalation. Detailed commands, source/binary hashes and limitations are in the
+scaffold report/evidence. Fixture pristine/integrity check passed after the runs.
+
+Normal native Darwin arm64 preliminary RSS: **32.47 MiB** empty / **34.41 MiB**
+with one synthetic SQLite connection (median of ten short idle samples). Not
+systemd accounting, Go heap, a peak/workload result, a 30 MiB gate, or a Django
+comparison. EX-006/007/020 remain mandatory. No runtime production support,
+domain/auth/admin behavior, schema mutation, profiler or additional persistent
+service enabled. Suggested commit: `feat(ray): scaffold isolated Goravel backend`.
 
 ## Increment record
 
@@ -106,7 +129,8 @@ keep this file concise. Never mark an unrun command as passing.
 | EX-002 | Committed / 2026-12-23 | [Inventory](migration/api-contracts.md); 79 original cases, 53 observations, eight current defects | `b2f370f` | User approved reported outcome, not independent catalog/probe inspection; production exposure unassessed |
 | EX-003 | Committed / 2026-12-23 | [Admin/deployment inventory](migration/admin-contracts.md); catalog v2 ownership/dual expectations; four HTTP + 44 method checks | `5189412` | User approved reported results, not independent catalog/permission/production inspection; D9 deferred |
 | EX-004 | Committed / 2026-12-24 | [Conventions](migration/implementation-conventions.md), [D1 pins/driver evidence](migration/decisions.md), [security register](production-security-review.md); default/CGO-free smoke passed | `3f946ad` | User approved reported verification without independent source inspection; deployment/memory gates retained |
-| EX-005 | Ready for review / 2026-12-24 | [Fixtures](migration/fixtures.md); 89 mappings, 240-entry matrix; nine tests, generation/check/reset passed | Uncommitted; checkpoint reached | Next recommended EX-008 small; EX-006/007 remain required; target Go regressions not implemented |
+| EX-005 | Committed / 2026-12-24 | [Fixtures](migration/fixtures.md); 89 mappings, 240-entry matrix; nine tests, generation/check/reset passed | `c7c9de8` | User approved reported results/prerequisites without independent inspection; EX-006/007 gates retained |
+| EX-008 | Ready for review / 2026-12-24 | [Scaffold](migration/scaffold.md); eight native/race tests, clean boot/build, static Linux builds, identical repeat amd64 binary, scan clear, preliminary native RSS | Uncommitted; checkpoint reached | Next EX-009 medium; EX-006/007 pending; Linux execution and formal memory comparison unverified; D9 deferred |
 
 Statuses: authorized, in progress, blocked, ready for review, committed. A
 verified increment may be ready for review without being committed. Record the

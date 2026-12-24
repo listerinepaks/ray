@@ -196,11 +196,16 @@ than deferring all testing until the end.
 
 ### 1. Foundation and compatibility proof
 
-- [ ] **G1 — Create the Goravel application foundation in `ray-go/`.** Establish
+- [x] **G1 — Create the Goravel application foundation in `ray-go/`.** Establish
   configuration, dependency pins, logging/error reporting, health
   checks, local setup, formatting, and verification commands. **Done:** a clean
   checkout boots and runs framework/integration checks using documented steps.
   Include supported development/CI race-detection commands. Depends on D1, P4.
+  Evidence: EX-008 [foundation report](migration/scaffold.md) and
+  [application](../ray-go/README.md); native/race tests, clean-copy boot/build,
+  static Linux cross-builds, repeatability and dependency scan passed. Health/
+  isolation foundation was explicitly authorized in EX-008; G2 and E1–E3 remain
+  open, including EX-006/007 and Linux runtime/deployment verification.
   **Classification:** Migration required.
 - [ ] **G2 — Map the existing schema.** Explicitly map Django table/column
   names, IDs, timestamps, decimals, nullability, and relationships. Establish a

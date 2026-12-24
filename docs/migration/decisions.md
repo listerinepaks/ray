@@ -1,6 +1,9 @@
 # Ray Goravel implementation decisions
 
-EX-004, 2026-12-23. Status: ready for review; application not scaffolded.
+EX-004, 2026-12-23: approved and committed as `3f946ad`.
+EX-008, 2026-12-24: [scaffold/runtime evidence](scaffold.md) added with the
+approved pins unchanged. Health-only app ready for review; Linux execution,
+Takin/deployment and comparative memory remain unverified.
 Owner: migration implementer for technical choices; user for unresolved product
 policies. [Authoritative decisions](../goravel-migration-plan.md#decisions-to-resolve-during-discovery)
 remain controlling. This document records D1 and conventions, not resolution of

@@ -1,7 +1,7 @@
 # Goravel migration: bounded execution increments
 
-Status: EX-004 committed; EX-005 ready for review.
-No later increment is authorized; Ray runtime implementation has not started.
+Status: EX-005 committed; EX-008 ready for review. No later increment authorized.
+Health-only Goravel foundation exists; no Ray domain functionality is enabled.
 
 The [40-task backlog](goravel-migration-plan.md) is authoritative for scope,
 release classifications, decisions, and parent acceptance criteria. This plan
@@ -173,6 +173,8 @@ Safe stop: fixture artifacts validated and ignored; live SQLite unchanged.
 ### EX-006 — Define the comparable resource protocol and collector
 
 Parent: E1. Prerequisites: EX-003, EX-005. Effort: medium.
+Status: not started/not authorized; prerequisites satisfied. Still required before
+EX-007; EX-008's native RSS smoke is not substitute evidence.
 Objective/components: add `docs/migration/resource-protocol.json` and a bounded
 collector/validator in `scripts/migration/resources.py` for idle, sustained,
 peak, recovery, warm-up, repetitions, and whole-service accounting.
@@ -187,6 +189,8 @@ Safe stop: protocol/tool ready; no host benchmark or production operation run.
 
 Parent: E1. Prerequisites: EX-005, EX-006; selected comparable isolated Linux host.
 Effort: small.
+Status: pending EX-006 and host selection. Still required by EX-015 and EX-020.
+No prerequisite or acceptance gate is waived by doing EX-008 first.
 Objective/components: run the existing Django application with synthetic data
 under test systemd accounting and link a summarized baseline report.
 Acceptance: idle, sustained, peak, and recovery results are reproducible and
@@ -198,16 +202,29 @@ Safe stop: E1 evidence stored; temporary workload stopped; production untouched.
 ### EX-008 — Scaffold the pinned Goravel application
 
 Parent: G1. Prerequisites: EX-004. Effort: small.
+Scope clarification: the user's EX-008 authorization includes SQLite registration/
+target safeguards, health, structured logging, shutdown, vulnerability scanning,
+Linux CGO-free builds and preliminary native idle RSS. These bring foundation
+parts of EX-009 forward without closing its later configuration/integration slice.
 Objective/components: scaffold `ray-go/`, configuration examples, pinned Go
 module dependencies, normal build, and targeted verification instructions.
 Acceptance: clean-checkout boot/build works; no production secrets or routing;
 logging, error-reporting configuration, and supported race command are documented.
 Verification: from `ray-go/`, `go build ./...` and `go test ./...`; D.
+Evidence: [scaffold report](migration/scaffold.md), [machine-readable results](migration/ex008-evidence.json),
+and [application instructions](../ray-go/README.md). Eight native/race tests,
+clean-copy boot/build, static Linux amd64/arm64 builds, repeated amd64 checksum,
+module/vet checks and vulnerability scan passed. No Linux runtime/deployment or
+formal resource comparison is claimed. G1 foundation acceptance is complete.
 Safe stop: framework-only app builds; no Ray API or live-database access enabled.
 
 ### EX-009 — Configure isolated SQLite and health checks
 
 Parents: G1, G2. Prerequisites: EX-008, EX-003. Effort: medium.
+Status: not separately executed/authorized. EX-008 supplies basic health, guard,
+provider and one-connection configuration. Extend those tests for the remaining
+configuration/deadline/failure behavior; do not recreate the scaffold. Full
+per-connection integrity/transaction/contention verification remains EX-014.
 Objective/components: configure explicit test SQLite paths, pool bounds, busy
 timeout, and health/readiness endpoints under `ray-go/config` and controllers.
 Acceptance: per-connection foreign keys enforced; missing database/config produces

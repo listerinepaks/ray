@@ -11,9 +11,11 @@ EX-002's [API contract inventory](docs/migration/api-contracts.md) is committed;
 EX-003's [administrative/deployment contracts](docs/migration/admin-contracts.md)
 are committed, as are EX-004's [implementation conventions](docs/migration/implementation-conventions.md)
 and [dependency decisions](docs/migration/decisions.md). EX-005's
-[synthetic compatibility fixtures](docs/migration/fixtures.md) are ready for review.
+[synthetic compatibility fixtures](docs/migration/fixtures.md) are committed.
+EX-008's health-only [Goravel backend](ray-go/README.md) and
+[verification report](docs/migration/scaffold.md) are ready for review.
 Existing-system risks have a separate [production security review register](docs/production-security-review.md);
-production exposure remains unassessed. Ray runtime implementation has not started.
+production exposure remains unassessed. Ray domain functionality is not yet implemented.
 Use the companion [execution increments](docs/goravel-execution-plan.md) and
 [progress log](docs/goravel-progress.md) to authorize and resume one bounded session
 at a time.
