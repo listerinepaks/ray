@@ -165,11 +165,15 @@ than deferring all testing until the end.
   [administrative/deployment contracts](migration/admin-contracts.md). Production
   exposure/configuration questions are explicitly unresolved, not assumed.
   **Classification:** Migration required.
-- [ ] **P2 — Build a parity fixture specification.** Define synthetic users,
+- [x] **P2 — Build a parity fixture specification.** Define synthetic users,
   groups, profiles, sharing modes, friendships, content, and media examples.
   Cover authors, view/comment/edit recipients, unrelated users, inactive users,
   staff, and superusers. **Done:** expected access and response behavior is
   explicit, including failed requests and relation changes. Depends on P1.
+  Evidence: EX-005 [fixture specification/generator](migration/fixtures.md),
+  89 explicit catalog bindings, independent SQLite/media copies and a 240-entry
+  legacy/target detail-access matrix. This completes reusable fixture preparation,
+  not the full runtime compatibility suite or pending product-policy decisions.
   **Classification:** Migration required.
 - [ ] **P3 — Record architecture decisions.** Resolve required decisions as their dependent
   tasks approach; record framework/driver versions and intentional behavior

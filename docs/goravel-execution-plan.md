@@ -1,6 +1,6 @@
 # Goravel migration: bounded execution increments
 
-Status: EX-003 committed; EX-004 ready for review.
+Status: EX-004 committed; EX-005 ready for review.
 No later increment is authorized; Ray runtime implementation has not started.
 
 The [40-task backlog](goravel-migration-plan.md) is authoritative for scope,
@@ -161,8 +161,13 @@ access matrix in `scripts/migration/fixtures.py` and `docs/migration/fixtures.md
 Acceptance: isolated users/tokens/groups and all sharing modes, nested content,
 friendships, and representative media exist; fixed dates and explicit expected
 outcomes make reruns deterministic; no production data or credentials.
-Verification: `python3 scripts/migration/fixtures.py --output /tmp/ray-migration/fixtures`;
-`python3 scripts/migration/fixtures.py --check /tmp/ray-migration/fixtures`; D.
+Evidence: [fixture contract and limits](migration/fixtures.md); generator,
+explicit mappings for all 89 catalog cases, independent seed/Django/Go copies
+and a 240-entry legacy/target detail-access matrix. Runtime behavior remains
+distinct from prepared fixture coverage; no target Go tests exist yet.
+Verification: `.venv/bin/python -B scripts/migration/fixtures.py --output /tmp/ray-migration/fixtures`;
+`.venv/bin/python -B scripts/migration/fixtures.py --check /tmp/ray-migration/fixtures`;
+`.venv/bin/python -B -m unittest discover -s scripts/migration/tests -p test_fixtures.py -v`; D.
 Safe stop: fixture artifacts validated and ignored; live SQLite unchanged.
 
 ### EX-006 — Define the comparable resource protocol and collector

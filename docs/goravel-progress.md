@@ -1,24 +1,25 @@
 # Goravel migration progress
 
-Status: EX-003 committed; EX-004 complete and ready for review, uncommitted.
-No later increment is authorized. Ray runtime implementation has not started.
+Status: EX-004 committed; EX-005 complete and ready for review, uncommitted.
+No later increment is authorized. Ray backend runtime implementation has not started.
 Quickmill remains the primary project; Ray can advance one authorized increment
-at a time. Last execution update: 2026-12-23.
+at a time. Last execution update: 2026-12-24.
 
 - Authoritative scope and decisions: [40-task backlog](goravel-migration-plan.md).
 - Session objectives, prerequisites, commands, and stopping points:
   [execution plan](goravel-execution-plan.md).
 - Completed: **EX-001** committed as `aa57d1709418c84c47dfc564732e2787556a1acf`;
   **EX-002** committed as `b2f370ff32d812a617fdbf592f85536c15af89de`;
-  **EX-003** committed as `51894120fab601b36c9ec2d777f7200bf5c329cf`.
-- Current increment: **EX-004**, [repository instructions](../AGENTS.md),
-  [implementation conventions](migration/implementation-conventions.md),
-  [dependency choices/evidence](migration/decisions.md), and an independent
-  [production security review register](production-security-review.md).
+  **EX-003** committed as `51894120fab601b36c9ec2d777f7200bf5c329cf`;
+  **EX-004** committed as `3f946ad` (user approved reported verification,
+  without independent source inspection).
+- Current increment: **EX-005**, [fixture contract/verification](migration/fixtures.md),
+  [generator](../scripts/migration/fixtures.py) and explicit 89-case mappings.
   No `ray-go/` application has been created.
-- Next eligible increment, awaiting authorization: **EX-005 — synthetic
-  compatibility fixtures**, medium complexity. EX-008 scaffolding is also
-  dependency-eligible after EX-004 review but is not authorized.
+- Recommended next increment, awaiting authorization: **EX-008 — scaffold the
+  pinned Goravel app**, small complexity, now dependency-eligible. This brings
+  forward app scaffolding without bypassing EX-006 resource protocol (medium)
+  or EX-007 controlled Linux baseline, both still required before EX-015.
 
 ## Decisions and blockers
 
@@ -50,7 +51,7 @@ when needed rather than take shortcuts to fit a session.
   Its documented Takin PSS is not directly comparable with Ray service memory.
 - A comparable isolated Linux measurement host/service has not been selected.
   Historical Takin memory figures are context, not controlled benchmark results.
-- P1 inventory and P4 conventions complete; 38 other parent tasks remain open.
+- P1 inventory, P2 fixtures and P4 conventions complete; 37 other parent tasks remain open.
   P3 remains open for unresolved decisions. Documentation completion is not
   implementation or proof of production safety.
 - The independent production register tracks 13 findings/review areas, with
@@ -74,21 +75,25 @@ not target correctness. JSON/reference/ownership/hash and whitespace checks pass
 No application source, production database/configuration, deployment, or resource
 measurement changed. EX-003 is committed; detailed evidence is in its inventory.
 
-EX-004 verification: disposable `/tmp/ray-ex004-deps` module on macOS arm64,
-Go 1.27.5; `go test -mod=mod -run '^TestSelectedSQLiteDependency$' -count=1 -v .`
-passed with default CGO. `GOTOOLCHAIN=local CGO_ENABLED=0 go test -mod=readonly
--run '^TestSelectedSQLiteDependency$' -count=1 -v .` also passed. Both used
-`/Users/jwright/sdk/go/bin/go`, `GOCACHE=/tmp/ray-ex004-cache`,
-`GOMODCACHE=/tmp/ray-ex004-modcache`, `GOPATH=/tmp/ray-ex004-gopath`.
-Public dependency downloads required approved network escalation. Preserved
-[inputs/results/checksums](migration/dependency-check/evidence.json) reproduce
-provider-interface compilation, two-connection pragma initialization, rollback,
-boolean/datetime decoding; SQLite 3.53.4 reported. Goravel boot, actual FK violation,
-locking/concurrency, Linux/Takin, memory, race and full vulnerability scans were
-not run and remain owned by later increments. Documentation links, catalog IDs,
-parent/increment counts, artifact hashes and whitespace checks pass. No existing
-application/deployment source changed; no shared package was extracted. D9 stays
-deferred. Suggested commit: `docs(ray): establish Goravel conventions and security review register`.
+EX-004's default/CGO-free local smoke passed; exact commands, inputs, results and
+limits are preserved in [dependency decisions](migration/decisions.md) and
+[evidence](migration/dependency-check/evidence.json). Goravel boot, Linux/Takin,
+resource, race and full dependency scans remain unverified; D9 stays deferred.
+
+EX-005 verification (2026-12-24): `.venv/bin/python -B -m unittest discover -s
+scripts/migration/tests -p test_fixtures.py -v` passed **9 tests**. Includes
+repeat generation with hostile ambient settings ignored, independent DB/media
+copies and targeted reset, unsafe-path/link/journal/source/manifest rejection,
+real constraint violations including deferred FK commit, 240 legacy detail-access
+checks, all eight confirmed API defects and four observed admin findings.
+All 89 cases are mapped; this is not 89 executed runtime cases or any Go pass.
+The final bundle at `/tmp/ray-migration/ex005-review-20261224` was generated and
+checked with `--output` / `--check`; its `--reset --copy django`, full reset and
+post-reset pristine checks passed. SQLite integrity/foreign-key, local link,
+source fingerprint, count and whitespace checks pass. Source/catalog/observations
+remain unchanged. Synthetic-only artifact versions: Django 5.2.13, DRF 3.17.1,
+Pillow 12.2.0, Python SQLite 3.54.1. No production access, app scaffold or shared
+package extraction. Suggested commit: `test(ray): add deterministic migration compatibility fixtures`.
 
 ## Increment record
 
@@ -100,7 +105,8 @@ keep this file concise. Never mark an unrun command as passing.
 | EX-001 | Committed / 2026-12-23 | [Inventory](migration/quickmill-reuse.md); source inspection, no runtime verification required | `aa57d17` | User approved reported outcome/approach, not independent verification of the 27 references |
 | EX-002 | Committed / 2026-12-23 | [Inventory](migration/api-contracts.md); 79 original cases, 53 observations, eight current defects | `b2f370f` | User approved reported outcome, not independent catalog/probe inspection; production exposure unassessed |
 | EX-003 | Committed / 2026-12-23 | [Admin/deployment inventory](migration/admin-contracts.md); catalog v2 ownership/dual expectations; four HTTP + 44 method checks | `5189412` | User approved reported results, not independent catalog/permission/production inspection; D9 deferred |
-| EX-004 | Ready for review / 2026-12-23 | [Conventions](migration/implementation-conventions.md), [D1 pins/driver evidence](migration/decisions.md), [security register](production-security-review.md); default/CGO-free smoke passed | Uncommitted; checkpoint reached | Linux resources/Takin and app boot/security/SQLite integration checks pending; next EX-005 medium |
+| EX-004 | Committed / 2026-12-24 | [Conventions](migration/implementation-conventions.md), [D1 pins/driver evidence](migration/decisions.md), [security register](production-security-review.md); default/CGO-free smoke passed | `3f946ad` | User approved reported verification without independent source inspection; deployment/memory gates retained |
+| EX-005 | Ready for review / 2026-12-24 | [Fixtures](migration/fixtures.md); 89 mappings, 240-entry matrix; nine tests, generation/check/reset passed | Uncommitted; checkpoint reached | Next recommended EX-008 small; EX-006/007 remain required; target Go regressions not implemented |
 
 Statuses: authorized, in progress, blocked, ready for review, committed. A
 verified increment may be ready for review without being committed. Record the

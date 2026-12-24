@@ -1,0 +1,1229 @@
+{
+  "AUTH-ANON": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/"
+    }
+  },
+  "AUTH-BAD-TOKEN": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/me/",
+      "headers": {
+        "Authorization": "Token invalid-synthetic"
+      }
+    }
+  },
+  "AUTH-MALFORMED-TOKEN": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/me/",
+      "headers": {
+        "Authorization": "Token"
+      }
+    }
+  },
+  "AUTH-TOKEN": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/me/"
+    }
+  },
+  "AUTH-INACTIVE": {
+    "actor": "inactive",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/me/"
+    }
+  },
+  "FEED-SHAPE": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/"
+    }
+  },
+  "HEAD-FEED": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "HEAD",
+      "path": "/api/moments/"
+    }
+  },
+  "OPTIONS-FEED": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "OPTIONS",
+      "path": "/api/moments/"
+    }
+  },
+  "FORMAT-SUFFIX": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/moments.json"
+    }
+  },
+  "SLASH-REDIRECT": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/moments",
+      "follow_redirects": false
+    }
+  },
+  "FEED-QUERY": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/",
+      "query": "page=2&limit=1&ordering=id"
+    }
+  },
+  "DETAIL-HIDDEN": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/{moments.private.id}/"
+    }
+  },
+  "DETAIL-MISSING": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/999999/"
+    }
+  },
+  "DETAIL-VIEW": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/{moments.custom.id}/"
+    }
+  },
+  "WRITE-VIEW-DENIED": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "PATCH",
+      "path": "/api/moments/{moments.custom.id}/",
+      "json": {
+        "title": "Forbidden synthetic edit"
+      }
+    }
+  },
+  "COMMENT-VIEW-DENIED": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/{moments.custom.id}/comments/",
+      "json": {
+        "text": "Forbidden synthetic comment"
+      }
+    }
+  },
+  "COMMENT-CREATE": {
+    "actor": "commenter",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/{moments.custom.id}/comments/",
+      "json": {
+        "text": "New synthetic comment"
+      }
+    }
+  },
+  "NESTED-MISMATCH": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/{moments.private.id}/comments/{comments.custom.id}/"
+    }
+  },
+  "NESTED-HIDDEN-COMMENTS": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/{moments.private.id}/comments/"
+    }
+  },
+  "NESTED-MISSING-COMMENTS": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/999999/comments/"
+    }
+  },
+  "NESTED-HIDDEN-PHOTOS": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/{moments.private.id}/photos/"
+    }
+  },
+  "REACTION-CREATE": {
+    "actor": "commenter",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/{moments.custom.id}/reactions/",
+      "json": {
+        "type": "wow"
+      }
+    }
+  },
+  "REACTION-DUPLICATE": {
+    "actor": "commenter",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/{moments.custom.id}/reactions/",
+      "json": {
+        "type": "heart"
+      }
+    }
+  },
+  "METHOD-DENIED": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "PUT",
+      "path": "/api/moments/{moments.custom.id}/reactions/{reactions.heart.id}/",
+      "json": {}
+    }
+  },
+  "EMPTY-PHOTO": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/{moments.custom.id}/photos/",
+      "json": {}
+    }
+  },
+  "EMPTY-MOMENT": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/",
+      "json": {}
+    }
+  },
+  "MALFORMED-JSON": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "raw_body": "{",
+    "content_type": "application/json",
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/"
+    }
+  },
+  "BODY-UNSUPPORTED": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "raw_body": "x",
+    "content_type": "text/plain",
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/"
+    }
+  },
+  "BROWSER-CSRF-DENIED": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "browser": true,
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/login/",
+      "json": {
+        "username": "fixture-author",
+        "password": "ray-fixture-only-password"
+      }
+    },
+    "csrf": "omit"
+  },
+  "BROWSER-LOGIN": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "browser": true,
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/login/",
+      "json": {
+        "username": "fixture-author",
+        "password": "ray-fixture-only-password"
+      }
+    },
+    "csrf": "GET csrf endpoint then use cookie/header and trusted HTTPS Origin"
+  },
+  "BROWSER-CSRF": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "browser": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/csrf/"
+    }
+  },
+  "AUTH-SESSION-PRECEDENCE": {
+    "actor": "browser_author",
+    "reset_before_each_variant": true,
+    "additional_token_user": "outsider",
+    "setup": [
+      "CSRF fetch and real browser sign-in as author; never copy Django sessions to Go"
+    ],
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/me/"
+    }
+  },
+  "AUTH-LOGIN-BAD": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/token/",
+      "json": {
+        "username": "fixture-author",
+        "password": "wrong-synthetic-password"
+      }
+    }
+  },
+  "TOKEN-REUSE": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "existing_token_user": "author",
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/token/",
+      "json": {
+        "username": "fixture-author",
+        "password": "ray-fixture-only-password"
+      }
+    }
+  },
+  "AUTH-ALLOWANY-SESSION-CSRF": {
+    "actor": "browser_author",
+    "reset_before_each_variant": true,
+    "csrf": "omit on existing browser session",
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/token/",
+      "json": {
+        "username": "fixture-author",
+        "password": "ray-fixture-only-password"
+      }
+    }
+  },
+  "AUTH-BASIC-GLOBAL": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "basic_user": "author",
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/"
+    }
+  },
+  "AUTH-BASIC-ME": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "basic_user": "author",
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/me/"
+    }
+  },
+  "READONLY-IGNORED": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/",
+      "json": {
+        "kind": "other",
+        "date": "2026-12-23",
+        "visibility_mode": "private",
+        "author": "{users.outsider.id}"
+      }
+    }
+  },
+  "DEFECT-CUSTOM-PATCH": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "watch": [
+      "all custom grants",
+      "author edit grant"
+    ],
+    "request": {
+      "method": "PATCH",
+      "path": "/api/moments/{moments.custom.id}/",
+      "json": {
+        "people": [
+          {
+            "person_id": "{people.unlinked.id}"
+          }
+        ]
+      }
+    }
+  },
+  "DEFECT-CLAIM-IDENTITY": {
+    "actor": "claimant",
+    "reset_before_each_variant": true,
+    "watch": [
+      "unlinked Person 205",
+      "claim_tagged access",
+      "claimant profile"
+    ],
+    "request": {
+      "method": "PATCH",
+      "path": "/api/profile/me/",
+      "json": {
+        "person_id": "{people.unlinked.id}"
+      }
+    }
+  },
+  "DEFECT-CLAIM-ATOMICITY": {
+    "actor": "failed_claimant",
+    "reset_before_each_variant": true,
+    "watch": [
+      "invalid_claim linked_user remains null in target",
+      "all grants/profile fields"
+    ],
+    "request": {
+      "method": "PATCH",
+      "path": "/api/profile/me/",
+      "json": {
+        "person_id": "{people.invalid_claim.id}",
+        "display_name": ""
+      }
+    }
+  },
+  "DEFECT-AUTHOR-ACCESS-ROW": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "negative_actor": "outsider",
+    "intentional_inconsistent_state": "author ACL row absent; valid foreign keys",
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/{moments.missing_author_acl.id}/"
+    }
+  },
+  "DEFECT-PERSON-DELETE-ACCESS": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "watch": [
+      "delete_tagged editor grant",
+      "unrelated custom editor grant",
+      "author edit"
+    ],
+    "request": {
+      "method": "DELETE",
+      "path": "/api/people/{people.delete_link.id}/"
+    }
+  },
+  "DEFECT-NOTIFICATION-VISIBILITY": {
+    "actor": "friend",
+    "reset_before_each_variant": true,
+    "variants": [
+      {
+        "name": "historical-list",
+        "hidden_row": 801,
+        "referenced_moment": 301
+      },
+      {
+        "name": "new-notification",
+        "setup": [
+          {
+            "delete_notification_id": 801
+          }
+        ],
+        "invoke_domain_operation": "notify_friend_posted(private), with push capture and network blocked",
+        "assert": "No unauthorized row or captured push in target"
+      }
+    ],
+    "request": {
+      "method": "GET",
+      "path": "/api/notifications/"
+    }
+  },
+  "DEFECT-LOGIN-NONOBJECT": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "raw_body": "[]",
+    "content_type": "application/json",
+    "variants": [
+      "[]",
+      "null",
+      "17",
+      "\"synthetic\""
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/login/"
+    }
+  },
+  "DEFECT-DUPLICATE-TAGS": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/",
+      "json": {
+        "kind": "other",
+        "date": "2026-12-23",
+        "visibility_mode": "tagged",
+        "people": [
+          {
+            "person_id": "{people.unlinked.id}"
+          },
+          {
+            "person_id": "{people.unlinked.id}"
+          }
+        ]
+      }
+    }
+  },
+  "NOTIFICATION-LIST": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "expected": {
+      "total": 105,
+      "unread": 70,
+      "page_size": 100,
+      "first_id": 1004,
+      "last_page_id": 905
+    },
+    "request": {
+      "method": "GET",
+      "path": "/api/notifications/"
+    }
+  },
+  "NOTIFICATION-READALL": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "expected": {
+      "total": 105,
+      "unread": 70,
+      "page_size": 100,
+      "first_id": 1004,
+      "last_page_id": 905
+    },
+    "request": {
+      "method": "POST",
+      "path": "/api/notifications/read-all/"
+    }
+  },
+  "NOTIFICATION-CAP": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "expected": {
+      "total": 105,
+      "unread": 70,
+      "page_size": 100,
+      "first_id": 1004,
+      "last_page_id": 905
+    },
+    "request": {
+      "method": "GET",
+      "path": "/api/notifications/"
+    }
+  },
+  "PROFILE-UNLINKED": {
+    "actor": "outsider",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/profile/me/"
+    }
+  },
+  "SHARING-USERS": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/users/"
+    }
+  },
+  "API-ROOT": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "request": {
+      "method": "GET",
+      "path": "/api/"
+    }
+  },
+  "TOKEN-REVOKE": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "watch": [
+      "token row absent; no unrelated token deleted"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/token/revoke/"
+    }
+  },
+  "TOKEN-REVOKED": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "watch": [
+      "token row absent; no unrelated token deleted"
+    ],
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/me/"
+    },
+    "setup": [
+      "Revoke viewer token, then GET /api/auth/me/ using original token-only header"
+    ]
+  },
+  "ORDER-TIES": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "records": [
+      "tie_low",
+      "tie_high",
+      "tie_null",
+      "custom",
+      "lookahead"
+    ],
+    "expected_order": {
+      "legacy": [
+        305,
+        311,
+        310,
+        302,
+        312,
+        309,
+        308,
+        306,
+        304,
+        303,
+        301
+      ],
+      "target": [
+        305,
+        311,
+        310,
+        302,
+        312,
+        309,
+        308,
+        307,
+        306,
+        304,
+        303,
+        301
+      ]
+    },
+    "ordering": "-date,-observed_at,-created_at,-id; missing_author_acl excluded only in legacy; target additionally includes 307 among nulls",
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/"
+    }
+  },
+  "GRANTS-MATRIX": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "matrix": "access-matrix.json",
+    "scope": "Moment detail visibility and levels; nested collection legacy quirks remain separately catalogued",
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/"
+    }
+  },
+  "FRIENDS-BACKFILL": {
+    "actor": "pending",
+    "reset_before_each_variant": true,
+    "watch": [
+      "pending gains comment on friends=304",
+      "other grants unchanged"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/friends/requests/{friendships.pending_outgoing.id}/accept/"
+    }
+  },
+  "FRIENDS-REMOVE": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "watch": [
+      "both historical friends grants revoked",
+      "unrelated custom grants unchanged"
+    ],
+    "request": {
+      "method": "DELETE",
+      "path": "/api/friends/{users.friend.id}/"
+    }
+  },
+  "FRIENDS-RECIPROCAL": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "watch": [
+      "friendship 403 accepted; unordered pair count unchanged"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/friends/requests/",
+      "json": {
+        "user_id": "{users.outsider.id}"
+      }
+    }
+  },
+  "FRIENDS-INVALID": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "variants": [
+      {
+        "user_id": "{users.author.id}"
+      },
+      {
+        "user_id": 999999
+      },
+      {
+        "user_id": "{users.pending.id}"
+      },
+      {
+        "user_id": "{users.friend.id}"
+      }
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/friends/requests/"
+    }
+  },
+  "FRIENDS-ACCEPT-DENIED": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "variants": [
+      {
+        "actor": "author",
+        "friendship_id": 402
+      },
+      {
+        "actor": "author",
+        "friendship_id": 999999
+      },
+      {
+        "actor": "friend",
+        "friendship_id": 401
+      }
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/friends/requests/{friendships.pending_outgoing.id}/accept/"
+    }
+  },
+  "PEOPLE-WRITE": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "actor_variants": [
+      "author",
+      "viewer",
+      "outsider"
+    ],
+    "request": {
+      "method": "PATCH",
+      "path": "/api/people/{people.viewer.id}/",
+      "json": {
+        "note": "Synthetic edit"
+      }
+    }
+  },
+  "PROFILE-PRIVACY": {
+    "actor": "viewer",
+    "reset_before_each_variant": true,
+    "actor_variants": [
+      "viewer",
+      "author",
+      "friend",
+      "outsider"
+    ],
+    "person_variants": [
+      "viewer",
+      "unlinked"
+    ],
+    "request": {
+      "method": "GET",
+      "path": "/api/profile/people/{people.viewer.id}/"
+    }
+  },
+  "REGISTRATION-POLICY": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "variants": [
+      "enabled",
+      "disabled",
+      "required-invite-missing",
+      "required-invite-wrong",
+      "required-invite-matching",
+      "case-insensitive-existing-username",
+      "invalid-fields"
+    ],
+    "configuration": "Set isolated Django/Go registration flags per variant, never ambient production values",
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/register/",
+      "json": {
+        "username": "fixture-new-user",
+        "email": "new@example.invalid",
+        "password": "new-synthetic-fixture-password"
+      }
+    }
+  },
+  "TOKEN-REGISTRATION": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "variants": [
+      "enabled",
+      "disabled",
+      "required-invite-missing",
+      "required-invite-wrong",
+      "required-invite-matching",
+      "case-insensitive-existing-username",
+      "invalid-fields"
+    ],
+    "configuration": "Set isolated Django/Go registration flags per variant, never ambient production values",
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/token/register/",
+      "json": {
+        "username": "fixture-new-user",
+        "email": "new@example.invalid",
+        "password": "new-synthetic-fixture-password"
+      }
+    }
+  },
+  "BROWSER-LOGOUT": {
+    "actor": "browser_author",
+    "reset_before_each_variant": true,
+    "csrf": "fresh valid cookie/header after sign-in",
+    "watch": [
+      "session invalid",
+      "native author token still valid"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/logout/",
+      "json": {}
+    }
+  },
+  "CONVERT-TRANSITION": {
+    "actor": "editor",
+    "reset_before_each_variant": true,
+    "actor_variants": [
+      "editor",
+      "viewer"
+    ],
+    "variants": [
+      "lookahead transition",
+      "repeat after conversion",
+      "direct PATCH moment_type rejected"
+    ],
+    "watch": [
+      "original_looking_ahead_note equals original reflection"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/{moments.lookahead.id}/convert/",
+      "json": {}
+    }
+  },
+  "LOOKAHEAD-DATE": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "clock_variants": [
+      {
+        "utc": "2026-12-24T05:59:00Z",
+        "chicago_date": "2026-12-23"
+      },
+      {
+        "utc": "2026-12-24T06:01:00Z",
+        "chicago_date": "2026-12-24"
+      },
+      {
+        "utc": "2026-03-08T07:59:00Z",
+        "chicago_date": "2026-03-08"
+      },
+      {
+        "utc": "2026-03-08T08:01:00Z",
+        "chicago_date": "2026-03-08"
+      },
+      {
+        "utc": "2026-11-01T06:59:00Z",
+        "chicago_date": "2026-11-01"
+      },
+      {
+        "utc": "2026-11-01T07:01:00Z",
+        "chicago_date": "2026-11-01"
+      }
+    ],
+    "date_variants": [
+      "yesterday",
+      "today",
+      "tomorrow",
+      "in-three-days"
+    ],
+    "kind_variants": [
+      "sunrise",
+      "sunset"
+    ],
+    "expected_phrases": {
+      "past": "A moment to remember",
+      "today_sunrise": "Today",
+      "today_sunset": "Tonight",
+      "tomorrow": "Tomorrow",
+      "three_days": "In 3 days"
+    },
+    "configuration": "Inject same clock in both harnesses; no server clock modification",
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/"
+    }
+  },
+  "PHOTO-ROUNDTRIP": {
+    "actor": "editor",
+    "reset_before_each_variant": true,
+    "multipart": {
+      "image": "moments/fixture-original.jpg",
+      "caption": "Synthetic upload"
+    },
+    "actor_variants": [
+      "editor",
+      "viewer"
+    ],
+    "media_variants": [
+      "moments/fixture-original.jpg",
+      "moments/fixture-rotated.jpg",
+      "uploads/alpha.png",
+      "uploads/invalid.jpg",
+      "uploads/oversized.png"
+    ],
+    "limits": "Oversized header exercises decoding guard; product byte/pixel caps remain later decisions",
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/{moments.custom.id}/photos/"
+    }
+  },
+  "PHOTO-REPLACE": {
+    "actor": "editor",
+    "reset_before_each_variant": true,
+    "multipart": {
+      "image": "moments/fixture-rotated.jpg"
+    },
+    "watch": [
+      "new image orientation/thumbnail matches",
+      "second photo and private image unchanged"
+    ],
+    "request": {
+      "method": "PATCH",
+      "path": "/api/moments/{moments.custom.id}/photos/{photos.custom.id}/"
+    }
+  },
+  "DELETE-CASCADE": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "watch": [
+      "photos 701/702, tags, grants, comments 501/502, reactions 601/602, notification 802 deleted",
+      "private moment and media unrelated to custom untouched"
+    ],
+    "storage_policy": "Record existing file behavior separately; do not assume relational cascade deletes files",
+    "request": {
+      "method": "DELETE",
+      "path": "/api/moments/{moments.custom.id}/"
+    }
+  },
+  "USER-DELETE-PROTECT": {
+    "actor": "superuser",
+    "reset_before_each_variant": true,
+    "workflow": "Delete author via domain/admin boundary; no D9 path chosen",
+    "watch": [
+      "PROTECT prevents author deletion",
+      "non-author dependent cleanup tested separately using viewer after reset"
+    ]
+  },
+  "PUSH-OWNERSHIP": {
+    "actor": "outsider",
+    "reset_before_each_variant": true,
+    "watch": [
+      "push device 1201 ownership/enabled state",
+      "no network delivery"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/push/register/",
+      "json": {
+        "expo_push_token": "ExponentPushToken[synthetic-ray-fixture-only]",
+        "platform": "android"
+      }
+    }
+  },
+  "VALIDATION-RELATIONS": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "variants": [
+      {
+        "people": [
+          {
+            "person_id": 999999
+          }
+        ]
+      },
+      {
+        "people": [
+          {
+            "person_id": 205
+          },
+          {
+            "person_id": 205
+          }
+        ]
+      },
+      {
+        "access": [
+          {
+            "user_id": 999999,
+            "access_level": "view"
+          }
+        ]
+      },
+      {
+        "access": [
+          {
+            "user_id": 102,
+            "access_level": "invalid"
+          }
+        ]
+      }
+    ],
+    "base_body": {
+      "kind": "other",
+      "date": "2026-12-23",
+      "visibility_mode": "custom"
+    },
+    "request": {
+      "method": "POST",
+      "path": "/api/moments/"
+    }
+  },
+  "CLIENT-AUTH-FAILURE": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "variants": [
+      "anonymous browser",
+      "synthetic no_token token header",
+      "viewer token after revocation"
+    ],
+    "scope": "Prepared identities support browser/mobile integration; client retry/logout behavior not executed by generator",
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/"
+    }
+  },
+  "CORS-ORIGIN": {
+    "actor": "browser_author",
+    "reset_before_each_variant": true,
+    "origin_variants": [
+      "https://fixture.invalid",
+      "https://untrusted.invalid"
+    ],
+    "configuration": "Harness allowlists only fixture.invalid and configures CSRF separately; no ambient origins",
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/me/"
+    }
+  },
+  "MEDIA-ACCESS": {
+    "actor": "outsider",
+    "reset_before_each_variant": true,
+    "file": "moments/fixture-private.jpg",
+    "scope": "Local synthetic keys only; direct HTTP/storage privacy requires isolated nginx/storage harness later; no S3 request",
+    "request": {
+      "method": "GET",
+      "path": "/api/moments/{moments.private.id}/photos/"
+    }
+  },
+  "PUT-PATCH-VALIDATION": {
+    "actor": "author",
+    "reset_before_each_variant": true,
+    "variants": [
+      {
+        "method": "PUT",
+        "json": {
+          "title": "Synthetic only"
+        }
+      },
+      {
+        "method": "PATCH",
+        "json": {
+          "title": "Synthetic only"
+        }
+      },
+      {
+        "method": "PATCH",
+        "json": {
+          "author": 105,
+          "unknown": "ignored"
+        }
+      }
+    ],
+    "request": {
+      "method": "PUT",
+      "path": "/api/moments/{moments.custom.id}/",
+      "json": {}
+    }
+  },
+  "NONOBJECT-REGISTRATION": {
+    "actor": "anonymous",
+    "reset_before_each_variant": true,
+    "raw_body": "[]",
+    "content_type": "application/json",
+    "variants": [
+      "[]",
+      "null",
+      "17",
+      "\"synthetic\"",
+      "{"
+    ],
+    "endpoint_variants": [
+      "/api/auth/register/",
+      "/api/auth/token/register/"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/register/"
+    }
+  },
+  "ADMIN-VIEW-ONLY-PROFILE-ACTION": {
+    "actor": "staff_viewer",
+    "reset_before_each_variant": true,
+    "workflow": "create_missing_person_profiles",
+    "selected_user_ids": [
+      "{users.admin_target.id}"
+    ]
+  },
+  "ADMIN-PROFILE-ACTION-ATTRIBUTION": {
+    "actor": "staff_editor",
+    "reset_before_each_variant": true,
+    "workflow": "create_missing_person_profiles",
+    "selected_user_ids": [
+      "{users.admin_target_two.id}"
+    ]
+  },
+  "ADMIN-TOKEN-LIST-CREDENTIAL": {
+    "actor": "token_operator",
+    "reset_before_each_variant": true,
+    "workflow": "Inspect token metadata/list; target workflow wire deferred",
+    "target_user": "viewer"
+  },
+  "ADMIN-TOKEN-REVOCATION": {
+    "actor": "token_operator",
+    "reset_before_each_variant": true,
+    "workflow": "Revoke by user/reference, never token in URL",
+    "target_user": "viewer",
+    "watch": [
+      "viewer token rejected",
+      "audit contains actor, not credential"
+    ]
+  },
+  "ADMIN-RESOURCE-PERMISSIONS": {
+    "actor": "staff_viewer",
+    "reset_before_each_variant": true,
+    "workflow": "Resource/action matrix from admin inventory; new frontend deferred",
+    "actor_variants": [
+      "anonymous",
+      "author",
+      "inactive_staff",
+      "demoted",
+      "staff_viewer",
+      "staff_editor",
+      "token_operator",
+      "superuser"
+    ],
+    "permission_variants": [
+      "none",
+      "view",
+      "add",
+      "change",
+      "delete"
+    ],
+    "setup": "Assign each resource grant independently on a reset copy; no accumulating privileges"
+  },
+  "ADMIN-GROUP-MANAGEMENT": {
+    "actor": "staff_viewer",
+    "reset_before_each_variant": true,
+    "workflow": "Group membership and direct-grant changes; no D9 wire chosen",
+    "records": [
+      "groups 51/52",
+      "staff_viewer",
+      "staff_editor",
+      "token_operator"
+    ],
+    "watch": [
+      "no self-elevation",
+      "existing session permissions refreshed"
+    ]
+  },
+  "ADMIN-PRIVILEGE-BOUNDARY": {
+    "actor": "staff_editor",
+    "reset_before_each_variant": true,
+    "workflow": "Attempt privilege changes on self and last superuser=114; no D9 wire chosen"
+  },
+  "ADMIN-LEGACY-LOG-REDACTION": {
+    "actor": "superuser",
+    "reset_before_each_variant": true,
+    "workflow": "Inspect historical log 1301 containing only a synthetic token; projection must redact it"
+  },
+  "ADMIN-TOKEN-ISSUANCE": {
+    "actor": "staff_viewer",
+    "reset_before_each_variant": true,
+    "workflow": "Issue token for no_token=119 with explicit capability variants; no D9 wire chosen",
+    "watch": [
+      "existing author/viewer tokens unchanged",
+      "ordinary metadata contains no issued secret"
+    ]
+  },
+  "ADMIN-IDENTITY-ACCESS-INVARIANTS": {
+    "actor": "superuser",
+    "reset_before_each_variant": true,
+    "workflow": "Link/relink/delete Person and friendship/tag/share transitions through admin service",
+    "records": [
+      "viewer person=201",
+      "delete_link=207",
+      "unlinked=205",
+      "tagged=303",
+      "custom=302",
+      "friends=304"
+    ],
+    "watch": [
+      "old/new derived grants reconciled",
+      "custom grants preserved",
+      "successful attribution atomic"
+    ]
+  }
+}
