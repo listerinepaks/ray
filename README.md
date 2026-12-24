@@ -13,7 +13,9 @@ are committed, as are EX-004's [implementation conventions](docs/migration/imple
 and [dependency decisions](docs/migration/decisions.md). EX-005's
 [synthetic compatibility fixtures](docs/migration/fixtures.md) are committed.
 EX-008's health-only [Goravel backend](ray-go/README.md) and
-[verification report](docs/migration/scaffold.md) are ready for review.
+[verification report](docs/migration/scaffold.md) are committed. EX-009's
+[canonical SQLite and health verification](docs/migration/sqlite-verification.md)
+is ready for review.
 Existing-system risks have a separate [production security review register](docs/production-security-review.md);
 production exposure remains unassessed. Ray domain functionality is not yet implemented.
 Use the companion [execution increments](docs/goravel-execution-plan.md) and

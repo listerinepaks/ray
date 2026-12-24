@@ -1,6 +1,6 @@
 # Goravel migration: bounded execution increments
 
-Status: EX-005 committed; EX-008 ready for review. No later increment authorized.
+Status: EX-008 committed; EX-009 ready for review. No later increment authorized.
 Health-only Goravel foundation exists; no Ray domain functionality is enabled.
 
 The [40-task backlog](goravel-migration-plan.md) is authoritative for scope,
@@ -221,15 +221,20 @@ Safe stop: framework-only app builds; no Ray API or live-database access enabled
 ### EX-009 — Configure isolated SQLite and health checks
 
 Parents: G1, G2. Prerequisites: EX-008, EX-003. Effort: medium.
-Status: not separately executed/authorized. EX-008 supplies basic health, guard,
-provider and one-connection configuration. Extend those tests for the remaining
-configuration/deadline/failure behavior; do not recreate the scaffold. Full
-per-connection integrity/transaction/contention verification remains EX-014.
+Status: ready for review. The user's EX-009 authorization adds canonical-fixture
+per-connection/FK, rollback, contention and WAL experiments originally associated
+with EX-014. This verifies raw SQLite behavior early, without closing EX-014 or G2
+before their mapped/fresh-schema prerequisites. EX-008 supplied the foundation.
 Objective/components: configure explicit test SQLite paths, pool bounds, busy
 timeout, and health/readiness endpoints under `ray-go/config` and controllers.
 Acceptance: per-connection foreign keys enforced; missing database/config produces
 bounded readiness failure; startup never creates or migrates the live database.
 Verification: G(TestSQLiteConfiguration), G(TestHealthReadiness); D.
+Evidence: [SQLite report](migration/sqlite-verification.md) and
+[results/source hashes](migration/ex009-evidence.json). Twelve native/race tests,
+vet and CGO-free Linux cross-builds passed. Journal mode is preserved; pool 1/1,
+busy timeout 1000ms and a two-second real DB-read probe remain proof defaults,
+not representative workload tuning. No new memory measurement or gate is claimed.
 Safe stop: health-only app runs against a scratch database.
 
 ### EX-010 — Map legacy user, group, and token storage
@@ -274,6 +279,11 @@ Safe stop: disposable databases pass; no live schema change.
 ### EX-014 — Verify SQLite connection and transaction behavior
 
 Parent: G2. Prerequisites: EX-013. Effort: medium.
+Status: pending. The user's EX-009 authorization already exercised raw canonical
+SQLite per-connection integrity, contention, rollback and WAL snapshots. Reuse
+those tests rather than recreate them; extend/review them against the completed
+legacy/fresh schema mappings, deletion constraints and final journal policy before
+closing G2. EX-009 does not waive EX-013 or the remaining acceptance criteria.
 Objective/components: test configured pool/foreign-key/timeout behavior across
 connections, chosen journal mode, rollback, and busy handling; record the choice.
 Acceptance: tested per-connection integrity and bounded contention; WAL implications

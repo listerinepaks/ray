@@ -7,7 +7,6 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
-	"time"
 
 	contracts "github.com/goravel/framework/contracts/foundation"
 	"github.com/goravel/framework/contracts/foundation/configuration"
@@ -60,8 +59,8 @@ func Boot(settings config.Settings, logger *slog.Logger, version, commit string)
 			_ = framework.Shutdown()
 			return nil, errors.New("database_unavailable")
 		}
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-		err = db.PingContext(ctx)
+		ctx, cancel := context.WithTimeout(context.Background(), runtime.DatabaseProbeTimeout)
+		err = runtime.ProbeDatabase(ctx, db)
 		cancel()
 		if err != nil {
 			_ = db.Close()

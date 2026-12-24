@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"bytes"
+	"context"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -23,5 +24,17 @@ func TestRequestLoggingExcludesCredentialsAndPanicValues(t *testing.T) {
 	}
 	if len(result.Header().Get("X-Request-ID")) != 32 || !strings.Contains(logs.String(), `"operation":"unmatched"`) {
 		t.Fatal("missing request metadata")
+	}
+}
+
+func TestCancelledRequestIsNotLoggedAsSuccessful(t *testing.T) {
+	var logs bytes.Buffer
+	handler := Observe(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}), slog.New(slog.NewJSONHandler(&logs, nil)))
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	result := httptest.NewRecorder()
+	handler.ServeHTTP(result, httptest.NewRequest("GET", "/health/ready", nil).WithContext(ctx))
+	if !strings.Contains(logs.String(), `"status":0`) || !strings.Contains(logs.String(), `"cancelled":true`) {
+		t.Fatal(logs.String())
 	}
 }

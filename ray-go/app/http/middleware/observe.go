@@ -45,7 +45,7 @@ func Observe(next http.Handler, logger *slog.Logger) http.Handler {
 				}
 			}
 			status := wrapped.status
-			if status == 0 {
+			if status == 0 && r.Context().Err() == nil {
 				status = 200
 			}
 			operation := "unmatched"
@@ -59,7 +59,7 @@ func Observe(next http.Handler, logger *slog.Logger) http.Handler {
 			if r.Method == "GET" || r.Method == "HEAD" || r.Method == "POST" {
 				method = r.Method
 			}
-			logger.Info("http_request", "request_id", id, "operation", operation, "method", method, "status", status, "duration_ms", time.Since(start).Milliseconds())
+			logger.Info("http_request", "request_id", id, "operation", operation, "method", method, "status", status, "cancelled", r.Context().Err() != nil, "duration_ms", time.Since(start).Milliseconds())
 		}()
 		next.ServeHTTP(wrapped, r)
 	})

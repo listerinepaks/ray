@@ -217,6 +217,10 @@ than deferring all testing until the end.
   enforcement, busy timeouts, and transaction behavior. Evaluate WAL for this
   deployment rather than assuming it; document its effect on backup/checkpointing
   and test the selected mode. Account for connection-related memory in E3.
+  Partial evidence: EX-009 [canonical SQLite/health verification](migration/sqlite-verification.md)
+  covers raw FK/transactions/locking/WAL and schema preservation. G2 remains open
+  for model mappings, legacy/fresh baselines, deletion semantics and final
+  configuration review under EX-010–014; no production journal change selected.
   Depends on G1, P1. **Classification:** Migration required.
 - [ ] **G3 — Prove native authentication plus the read-only feed.** Accept
   existing-style DRF tokens and implement moment listing/detail with nested

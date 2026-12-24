@@ -1,0 +1,202 @@
+{
+  "increment": "EX-009",
+  "date": "2026-12-24",
+  "ex008_commit": "3caca7f",
+  "environment": {
+    "go": "1.27.5",
+    "os": "darwin",
+    "arch": "arm64"
+  },
+  "verification": {
+    "native": {
+      "command": "CGO_ENABLED=0 go test -mod=readonly ./... -count=1 -v",
+      "exit_code": 0,
+      "named_tests": [
+        "TestProcessBootHealthAndSIGTERM",
+        "TestHealthReadiness",
+        "TestRequestLoggingExcludesCredentialsAndPanicValues",
+        "TestCancelledRequestIsNotLoggedAsSuccessful",
+        "TestDatabaseIsolation",
+        "TestGracefulShutdownDrainsInFlight",
+        "TestShutdownDeadlineIsAnError",
+        "TestSQLiteConfiguration",
+        "TestConfigurationRejectsUnsafeInputs",
+        "TestEnvironmentPrecedenceAndSafeErrors",
+        "TestSQLiteConnectionIntegrity",
+        "TestSQLiteTransactions"
+      ],
+      "observations": [
+        {
+          "busy_timeout": 1000,
+          "cache_size": -2000,
+          "foreign_keys": 1,
+          "journal_mode": "delete",
+          "locking_mode": "normal",
+          "page_size": 4096,
+          "read_uncommitted": 0,
+          "sqlite_version": "3.53.4",
+          "synchronous": 2,
+          "wal_autocheckpoint": 1000
+        },
+        {
+          "case": "one_connection_pool_queue",
+          "elapsed_ms": 80,
+          "wait_count": 1
+        },
+        {
+          "case": "writer_busy",
+          "elapsed_ms": 1001,
+          "journal": "delete"
+        },
+        {
+          "case": "writer_cancellation",
+          "context_deadline": true,
+          "elapsed_ms": 80,
+          "journal": "delete",
+          "sqlite_busy": true
+        },
+        {
+          "case": "reader_blocks_commit",
+          "elapsed_ms": 1001,
+          "journal": "delete"
+        },
+        {
+          "case": "writer_busy",
+          "elapsed_ms": 1002,
+          "journal": "wal"
+        },
+        {
+          "case": "writer_cancellation",
+          "context_deadline": true,
+          "elapsed_ms": 81,
+          "journal": "wal",
+          "sqlite_busy": true
+        },
+        {
+          "busy": 1,
+          "case": "reader_pins_wal_checkpoint",
+          "checkpointed": 0,
+          "frames": 1,
+          "wal_bytes": 4152
+        },
+        {
+          "case": "wal_stale_snapshot",
+          "elapsed_ms": 0
+        }
+      ],
+      "health_timings": {
+        "pool_wait_readiness_ms": 2000,
+        "exclusive_lock_readiness_ms": 1000
+      },
+      "log_sha256": "e5b1b28ad46e49ae608a87aa159363ab34cb467f520961191e9e181847f45c4e"
+    },
+    "race": {
+      "command": "CGO_ENABLED=1 go test -race -mod=readonly ./... -count=1 -v",
+      "exit_code": 0,
+      "named_tests": [
+        "TestProcessBootHealthAndSIGTERM",
+        "TestHealthReadiness",
+        "TestRequestLoggingExcludesCredentialsAndPanicValues",
+        "TestCancelledRequestIsNotLoggedAsSuccessful",
+        "TestDatabaseIsolation",
+        "TestGracefulShutdownDrainsInFlight",
+        "TestShutdownDeadlineIsAnError",
+        "TestSQLiteConfiguration",
+        "TestConfigurationRejectsUnsafeInputs",
+        "TestEnvironmentPrecedenceAndSafeErrors",
+        "TestSQLiteConnectionIntegrity",
+        "TestSQLiteTransactions"
+      ],
+      "observations": [
+        {
+          "busy_timeout": 1000,
+          "cache_size": -2000,
+          "foreign_keys": 1,
+          "journal_mode": "delete",
+          "locking_mode": "normal",
+          "page_size": 4096,
+          "read_uncommitted": 0,
+          "sqlite_version": "3.53.4",
+          "synchronous": 2,
+          "wal_autocheckpoint": 1000
+        },
+        {
+          "case": "one_connection_pool_queue",
+          "elapsed_ms": 81,
+          "wait_count": 1
+        },
+        {
+          "case": "writer_busy",
+          "elapsed_ms": 1000,
+          "journal": "delete"
+        },
+        {
+          "case": "writer_cancellation",
+          "context_deadline": true,
+          "elapsed_ms": 81,
+          "journal": "delete",
+          "sqlite_busy": true
+        },
+        {
+          "case": "reader_blocks_commit",
+          "elapsed_ms": 1002,
+          "journal": "delete"
+        },
+        {
+          "case": "writer_busy",
+          "elapsed_ms": 1002,
+          "journal": "wal"
+        },
+        {
+          "case": "writer_cancellation",
+          "context_deadline": true,
+          "elapsed_ms": 81,
+          "journal": "wal",
+          "sqlite_busy": true
+        },
+        {
+          "busy": 1,
+          "case": "reader_pins_wal_checkpoint",
+          "checkpointed": 0,
+          "frames": 1,
+          "wal_bytes": 4152
+        },
+        {
+          "case": "wal_stale_snapshot",
+          "elapsed_ms": 0
+        }
+      ],
+      "health_timings": {
+        "pool_wait_readiness_ms": 2001,
+        "exclusive_lock_readiness_ms": 1001
+      },
+      "log_sha256": "dfdfe8db4eee592d33875e2b11e8ad194613a36c254d3a8083a723ed8f0bea47"
+    },
+    "go_vet": "PASS",
+    "linux_cross_builds": {
+      "result": "PASS: CGO-free amd64/arm64 cross-builds; not executed",
+      "amd64_sha256": "27a827ee497b2e0aec861ef9f533559be33d859a816eeb6128b5c4de01da0cd7",
+      "arm64_sha256": "281ae258d3e4b41b27dc447cfc43fce824c530389d1ffdb7f5c6280af9268ba2"
+    }
+  },
+  "limits": [
+    "Synthetic local concurrency checks, not representative workload performance",
+    "No Linux execution or production access",
+    "No memory tuning or comparable service-memory claim",
+    "EX-006/007 before EX-015; D9 deferred; G2/EX-014 remain open"
+  ],
+  "source_sha256": {
+    "ray-go/app/runtime/database.go": "fa091d9159150433f77a286939c2d61271166e0d13f95d6942c279f4c770d319",
+    "ray-go/app/runtime/database_target.go": "3db5070acc888bd2cf44ff062559d19397100ef7f76a6b6339c1b08c70a72493",
+    "ray-go/app/http/controllers/health.go": "6520f0ca009dc4c4c5c12136145edd2d2c9e5948f556f6970f779a7145798f3b",
+    "ray-go/app/http/controllers/health_test.go": "0ea4e491add153776661994a64f3a404cea6b78ce7f1b35780afa643c49bc985",
+    "ray-go/app/http/middleware/observe.go": "23f5dd586355ba13628deda35c36a6c614c5a4e91d0bed845c77b9a55ce11856",
+    "ray-go/app/http/middleware/observe_test.go": "cefdc10df2c39f98b6b094e1aa532e4209c11d3cd2814ee6c1bcf04a1366bb26",
+    "ray-go/config/framework.go": "ffcd3b339f3f6b08489606482f430a5e728c2475f0dfca694a02e76c1e79dc00",
+    "ray-go/bootstrap/app.go": "5f20715e2639cbb0d78a7283d2ad8af69d9c1985cea9943171c405d8fac4c428",
+    "ray-go/bootstrap/app_test.go": "393a028be4a1ef49a6f34fbee0a99b3ac20593a951357765c93582832f6545b3",
+    "ray-go/internal/testfixtures/fixtures.go": "a3f66bae684080d98d1e18c1350a6bc90863e1df668fa145ddab5dde52a9311f",
+    "ray-go/tests/sqlite_test.go": "fb9ca3516937d8c1b3f530736b87f2033c72c9ccbf6a10ad837baa5d48f18815",
+    "ray-go/main_test.go": "6cb7c8dbaa22636c6cc8cdbd725b3f7dc57806be050826c8072462da591413b4"
+  }
+}

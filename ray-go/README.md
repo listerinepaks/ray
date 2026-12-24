@@ -37,7 +37,7 @@ is exposed; this binary starts the HTTP server only.
 | `RAY_SHUTDOWN_TIMEOUT` | `5s`, bounded to 1–30 seconds |
 
 `GET /health/live` returns 200 with build identity. `GET /health/ready` returns
-200 only with a configured healthy database while accepting work, otherwise a
+200 only after a bounded read-only SQLite schema-version query while accepting work, otherwise a
 redacted JSON 503. Both support HEAD, set no cookies and perform no session work.
 Unmatched routes return JSON 404; they never fall through to an SPA.
 
@@ -63,8 +63,11 @@ checks. No database is created, migrated, switched to WAL or otherwise mutated
 at startup. Scratch directories/files are created by fixture/test tools only.
 
 The pool starts at one open/idle connection. That is a bounded proof default,
-not a verified production contention/memory setting. EX-009/014 retain the full
-connection/configuration/transaction verification. Public and admin writes must
+not a verified production contention/memory setting. EX-009's
+[SQLite evidence](../docs/migration/sqlite-verification.md) covers canonical
+schema, per-connection settings, rollback/locking/WAL experiments and health
+failures. EX-014 retains mapped/fresh-schema acceptance and journal-policy review.
+Public and admin writes must
 later use atomic domain services; no such mutations are implemented here.
 
 ## Architecture and operational behavior
@@ -115,6 +118,8 @@ until a reviewed field-level projection exists. This intentionally limits raw
 framework debugging detail. Application boundaries emit safe actionable codes.
 No remote error reporter is installed, and no inherited Sentry endpoint is used.
 No profiling/public debug endpoints or GC/memory-limit tuning are enabled.
+Cancelled callers for which no response was rendered are logged with status 0
+and `cancelled=true`; that value is a log marker, not a wire HTTP status.
 
 ## Verify and build
 
@@ -127,6 +132,12 @@ go build -mod=readonly ./...
 ./scripts/build-linux.sh amd64 /tmp/ray-go-build
 ./scripts/build-linux.sh arm64 /tmp/ray-go-build
 ```
+
+Canonical integration tests require this full Ray checkout and Python with its
+Django dependencies (`.venv/bin/python` preferred, otherwise `python3`). They
+generate new EX-005 bundles and never silently skip missing prerequisites. The
+application itself has no Python runtime dependency. Direct fixture file copying
+is limited to the closed immutable DELETE-journal seed; never copy a live WAL DB.
 
 Tests use synthetic scratch databases and temporary loopback listeners; the
 process test builds a CGO-free binary and checks HTTP plus SIGTERM. Race tests

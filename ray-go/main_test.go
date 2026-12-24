@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -123,5 +124,36 @@ func TestProcessBootHealthAndSIGTERM(t *testing.T) {
 				t.Fatalf("missing shutdown record: %s", output.String())
 			}
 		})
+	}
+	corrupt := filepath.Join(scratch, "corrupt-secret-sentinel.sqlite3")
+	data := make([]byte, 512)
+	copy(data, []byte("SQLite format 3\x00"))
+	if err := os.WriteFile(corrupt, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	missing := filepath.Join(scratch, "missing-secret-sentinel.sqlite3")
+	for _, target := range []string{missing, corrupt, "/opt/ray/db.sqlite3"} {
+		t.Run("startup refuses "+filepath.Base(target), func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+			defer cancel()
+			cmd := exec.CommandContext(ctx, binary)
+			cmd.Dir = t.TempDir()
+			cmd.Env = append(os.Environ(), "APP_ENV=testing", "APP_DEBUG=false", "APP_KEY="+strings.Repeat("k", 32), "APP_HOST=127.0.0.1", "APP_PORT=8092", "DB_DATABASE="+target)
+			output, err := cmd.CombinedOutput()
+			if err == nil || ctx.Err() != nil {
+				t.Fatalf("unsafe startup was accepted or unbounded: %v", err)
+			}
+			if strings.Contains(string(output), "secret-sentinel") || strings.Contains(string(output), target) || strings.Contains(string(output), "server_started") {
+				t.Fatalf("unsafe startup leaked target or served: %s", output)
+			}
+			for _, line := range strings.Split(strings.TrimSpace(string(output)), "\n") {
+				if !json.Valid([]byte(line)) {
+					t.Fatalf("unstructured startup failure: %q", line)
+				}
+			}
+		})
+	}
+	if _, err := os.Stat(missing); !os.IsNotExist(err) {
+		t.Fatal("startup created a missing database")
 	}
 }

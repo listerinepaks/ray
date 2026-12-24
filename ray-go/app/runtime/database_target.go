@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 )
@@ -119,7 +120,7 @@ func DatabaseDSN(input, workingDirectory string) (string, error) {
 	uri := url.URL{Scheme: "file", Path: canonical}
 	query := uri.Query()
 	query.Set("mode", "rw") // Existence enforced again by SQLite, no implicit create.
-	query.Add("_pragma", "busy_timeout(1000)")
+	query.Add("_pragma", "busy_timeout("+strconv.Itoa(SQLiteBusyTimeoutMS)+")")
 	query.Add("_pragma", "foreign_keys(1)")
 	query.Set("_timefmt", "sqlite")
 	uri.RawQuery = query.Encode()

@@ -4,6 +4,12 @@ EX-004, 2026-12-23: approved and committed as `3f946ad`.
 EX-008, 2026-12-24: [scaffold/runtime evidence](scaffold.md) added with the
 approved pins unchanged. Health-only app ready for review; Linux execution,
 Takin/deployment and comparative memory remain unverified.
+EX-008 is now approved/committed as `3caca7f`. EX-009's
+[SQLite/health evidence](sqlite-verification.md) verifies canonical raw SQLite
+behavior and retains pool 1/1, 1000ms busy timeout and inherited journal mode.
+Readiness now performs a real bounded DB read instead of Ping alone. No memory
+tuning or final WAL decision; full mapped/fresh-schema and Linux workload gates
+remain open. Dependency pins are unchanged.
 Owner: migration implementer for technical choices; user for unresolved product
 policies. [Authoritative decisions](../goravel-migration-plan.md#decisions-to-resolve-during-discovery)
 remain controlling. This document records D1 and conventions, not resolution of
