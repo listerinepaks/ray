@@ -1,0 +1,3525 @@
+{
+  "schema_version": 1,
+  "purpose": "EX-002 contract inventory for EX-005 fixtures and EX-019/EX-070 differential tests; not an implemented test runner",
+  "source_revision": "aa57d1709418c84c47dfc564732e2787556a1acf",
+  "frameworks": {
+    "django": "5.2.13",
+    "drf": "3.17.1"
+  },
+  "source_sha256": {
+    "config/urls.py": "e458a81c57253bac1b34673516b8a101e480e07d427d70566b451cf80369efa3",
+    "config/auth_views.py": "afb3e17b98c8fcaf6ca139e500b95ea2eb7316f442c3686371384654aff3f9be",
+    "config/settings.py": "3ecdcedcd4f7a6292db65e36349a1ac212509cf1f147a7ecf8efe24af5c81587",
+    "config/views.py": "1a18e5e2554c0a882f9051b0fb25fe164f8824d12e5eef9d4e01a4b6f58b456e",
+    "moments/views.py": "631f6bb3875c0701b1254b0e6380f6b2b32241792dad925e1b54460452380e9f",
+    "moments/serializers.py": "051f7b097846d27de3e2838d4f2c999a7a50239a01ecabbf5a068175efc579a1",
+    "moments/models.py": "dbf751d95a4d0c1a43c4cc087534c0ec39c2a8818f55c2e323534038f1c58bdc",
+    "moments/access.py": "ef2898248273e5c2dbcfdfeefe240349fce9914f0004aee0eb0e3f447c3a5921",
+    "moments/permissions.py": "68f3c82d731cd93e618971ddaf2f7b4bebb2990e3ac8c8727bf6a0d890ea15e3",
+    "moments/admin.py": "ab6ed62495ea2ebff789603ce682639c4286326b16de32f91924bd65ba2337f3",
+    "moments/notifications.py": "111b846f706be68901040d4d9a7d8d4f768df2a4610a84e14e2368b210adadad",
+    "moments/push.py": "279fcdd8cd28e0573d62a6504f51efa6a7b85a05e82908e4418f403ffe00ca2e",
+    "moments/solar.py": "75ca1eeea7e9cd3094d5bf595b6447b5a18725e2376bef02515c402c93af110e",
+    "moments/user_profiles.py": "d2e20862a65c0cdbccda25a6552db135920eefb3cdac92bcef1f544abb7681ac",
+    "ray-web/src/api.ts": "0e209b0ea2179e640f1d642c2fed3ea9e67fee2517b3902e546fd0b80d6c37cd",
+    "ray-mobile/lib/api.ts": "d5b5c20e8b0ba87a789dcf51a98cb33769ad7b30e5643eea34aeee23aa27ebab",
+    "ray-shared/types.ts": "61e437558f7f92b04d13a90a45b2d2dc45ed0680fd411a027e9ea3725d7aab9f",
+    "nginx/nginx-production.conf": "c3874607d31aaecdf9f19dd5e45b7f41d51ca787257b8c52a9bf8b9a21e1b961",
+    "ray-shared/photoRules.ts": "902bf3803b305afb8f4e2b4f94a84ef35297f8a67212b60dc26b525bbd75a298",
+    "docs/migration/api-contract-probes.py": "5139f0db5772c072d144ad88ba976fa4d972904962c4de38eee2e804932f034c"
+  },
+  "evidence_levels": {
+    "observed": "executed in isolated local Django characterization; not production observation",
+    "verified_source": "direct source or installed framework/configuration inspection; may still need behavioral case",
+    "inferred": "expected from source/framework composition; not yet exercised",
+    "unresolved": "policy/environment or unverified branch needs explicit resolution"
+  },
+  "normalization_policy": [
+    "Preserve types, null/empty distinctions, array order where promised, status and meaningful error shape.",
+    "Bind generated IDs through symbolic fixture identities; never erase ownership/relationship differences.",
+    "Freeze fixture dates/timezone and map generated timestamps only at documented fields; do not normalize calendar dates away.",
+    "Compare cookie attributes and lifecycle, not random cookie/token bytes. Synthetic token field values are redacted in this evidence, not a literal expected response.",
+    "Normalize known test origin/presigned volatility while checking object key, privacy, expiry policy and URL fetchability.",
+    "Do not replay review_and_correct or unresolved target statuses as golden expectations for Go.",
+    "No `.json` format alias, HTML/OPTIONS behavior, Basic auth removal or auth-status change is silently dropped; choose/test explicit scope."
+  ],
+  "proof_case_ids": [
+    "AUTH-ANON",
+    "AUTH-BAD-TOKEN",
+    "AUTH-MALFORMED-TOKEN",
+    "AUTH-TOKEN",
+    "AUTH-INACTIVE",
+    "FEED-SHAPE",
+    "FEED-QUERY",
+    "DETAIL-HIDDEN",
+    "DETAIL-MISSING",
+    "DETAIL-VIEW",
+    "FORMAT-SUFFIX",
+    "SLASH-REDIRECT",
+    "ORDER-TIES",
+    "GRANTS-MATRIX"
+  ],
+  "endpoints": [
+    {
+      "id": "auth-csrf",
+      "path_template": "/api/auth/csrf/",
+      "methods": {
+        "GET": 200
+      },
+      "authentication": "django_session_and_csrf_middleware; no DRF token authentication",
+      "response_shape": "{detail:string}",
+      "evidence": "verified_source",
+      "source": "config/auth_views.py:144",
+      "notes": "Sets csrftoken; plain Django require_GET, not DRF OPTIONS metadata"
+    },
+    {
+      "id": "auth-login",
+      "path_template": "/api/auth/login/",
+      "methods": {
+        "POST": 200
+      },
+      "authentication": "django_session_and_csrf_middleware; no DRF token authentication",
+      "response_shape": "Me",
+      "evidence": "verified_source",
+      "source": "config/auth_views.py:150",
+      "notes": "JSON username/password; invalid credentials 400; sets/rotates browser session"
+    },
+    {
+      "id": "auth-register",
+      "path_template": "/api/auth/register/",
+      "methods": {
+        "POST": 201
+      },
+      "authentication": "django_session_and_csrf_middleware; no DRF token authentication",
+      "response_shape": "Me",
+      "evidence": "verified_source",
+      "source": "config/auth_views.py:167",
+      "notes": "username/password; optional email/display_name/invite_code; transaction creates linked Person and starts session"
+    },
+    {
+      "id": "auth-logout",
+      "path_template": "/api/auth/logout/",
+      "methods": {
+        "POST": 200
+      },
+      "authentication": "django_session_and_csrf_middleware; no DRF token authentication",
+      "response_shape": "{detail:string}",
+      "evidence": "verified_source",
+      "source": "config/auth_views.py:180",
+      "notes": "Clears browser session, not native token"
+    },
+    {
+      "id": "auth-me",
+      "path_template": "/api/auth/me/",
+      "methods": {
+        "GET": 200
+      },
+      "authentication": "session_then_token; IsAuthenticated",
+      "response_shape": "Me",
+      "evidence": "verified_source",
+      "source": "config/auth_views.py:187",
+      "notes": ""
+    },
+    {
+      "id": "auth-users",
+      "path_template": "/api/auth/users/",
+      "methods": {
+        "GET": 200
+      },
+      "authentication": "session_then_token; IsAuthenticated",
+      "response_shape": "{users:SharingUser[]}",
+      "evidence": "verified_source",
+      "source": "config/auth_views.py:198",
+      "notes": "Active users sorted username, capped 500; avatar is stored key or null, not guaranteed URL"
+    },
+    {
+      "id": "auth-token",
+      "path_template": "/api/auth/token/",
+      "methods": {
+        "POST": 200
+      },
+      "authentication": "DRF AllowAny; configured authenticators still execute",
+      "response_shape": "{token:string,...Me}",
+      "evidence": "verified_source",
+      "source": "config/auth_views.py:229",
+      "notes": "Reuses token; comment says rotate but implementation does not"
+    },
+    {
+      "id": "auth-token-register",
+      "path_template": "/api/auth/token/register/",
+      "methods": {
+        "POST": 201
+      },
+      "authentication": "DRF AllowAny; configured authenticators still execute",
+      "response_shape": "{token:string,...Me}",
+      "evidence": "verified_source",
+      "source": "config/auth_views.py:250",
+      "notes": "Atomic user/profile creation; subsequent token creation outside that transaction"
+    },
+    {
+      "id": "auth-token-revoke",
+      "path_template": "/api/auth/token/revoke/",
+      "methods": {
+        "POST": 200
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "{detail:string}",
+      "evidence": "verified_source",
+      "source": "config/auth_views.py:261",
+      "notes": "Deletes caller token; browser session need not end"
+    },
+    {
+      "id": "profile-me",
+      "path_template": "/api/profile/me/",
+      "methods": {
+        "GET": 200,
+        "PATCH": 200
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "Profile",
+      "evidence": "verified_source",
+      "source": "moments/views.py:83",
+      "notes": "JSON/form/multipart; PATCH display_name/bio/avatar/person_id; claiming policy and atomicity defects require correction"
+    },
+    {
+      "id": "profile-person",
+      "path_template": "/api/profile/people/{person_id}/",
+      "methods": {
+        "GET": 200
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "PersonProfile",
+      "evidence": "verified_source",
+      "source": "moments/views.py:172",
+      "notes": "Self, shared tagged moment, or accepted friend; other existing IDs 404"
+    },
+    {
+      "id": "friends-list",
+      "path_template": "/api/friends/",
+      "methods": {
+        "GET": 200
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "{accepted:Friendship[],pending_incoming:Friendship[],pending_outgoing:Friendship[]}",
+      "evidence": "verified_source",
+      "source": "moments/views.py:354",
+      "notes": "No explicit sort beyond database/query behavior; not a guaranteed ordered collection"
+    },
+    {
+      "id": "friend-request",
+      "path_template": "/api/friends/requests/",
+      "methods": {
+        "POST": [
+          201,
+          200
+        ]
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "Friendship",
+      "evidence": "verified_source",
+      "source": "moments/views.py:404",
+      "notes": "201 new request; 200 reciprocal pending request accepted; 400 self/duplicate/already friends/unknown user"
+    },
+    {
+      "id": "friend-accept",
+      "path_template": "/api/friends/requests/{friendship_id}/accept/",
+      "methods": {
+        "POST": 200
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "Friendship",
+      "evidence": "verified_source",
+      "source": "moments/views.py:443",
+      "notes": "Only addressee; unknown/other recipient 404; already accepted 400"
+    },
+    {
+      "id": "friend-delete",
+      "path_template": "/api/friends/{user_id}/",
+      "methods": {
+        "DELETE": 204
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "empty",
+      "evidence": "verified_source",
+      "source": "moments/views.py:457",
+      "notes": "Path is other USER ID, not friendship ID; resynchronizes both sides after deletion"
+    },
+    {
+      "id": "notification-list",
+      "path_template": "/api/notifications/",
+      "methods": {
+        "GET": 200
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "{results:Notification[],unread_count:integer}",
+      "evidence": "verified_source",
+      "source": "moments/views.py:476",
+      "notes": "Newest created_at then id; results capped 100, unread_count counts all unread rows"
+    },
+    {
+      "id": "notification-readall",
+      "path_template": "/api/notifications/read-all/",
+      "methods": {
+        "POST": 204
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "empty",
+      "evidence": "verified_source",
+      "source": "moments/views.py:499",
+      "notes": "Marks all caller notifications read, not just visible first 100"
+    },
+    {
+      "id": "push-register",
+      "path_template": "/api/push/register/",
+      "methods": {
+        "POST": 204
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "empty",
+      "evidence": "verified_source",
+      "source": "moments/views.py:507",
+      "notes": "expo_push_token/platform required; token prefix ExponentPushToken[; existing token can transfer user owner and is re-enabled"
+    },
+    {
+      "id": "moments-list",
+      "path_template": "/api/moments/",
+      "methods": {
+        "GET": 200,
+        "POST": 201
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "GET Moment[]; POST Moment",
+      "evidence": "verified_source",
+      "source": "moments/views.py:208",
+      "notes": "Unpaginated; order -date,-observed_at,-created_at,-id; created moment derives author, people/access transaction; post-create notifications"
+    },
+    {
+      "id": "moment-detail",
+      "path_template": "/api/moments/{moment_id}/",
+      "methods": {
+        "GET": 200,
+        "PUT": 200,
+        "PATCH": 200,
+        "DELETE": 204
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "Moment; DELETE empty",
+      "evidence": "verified_source",
+      "source": "moments/views.py:208",
+      "notes": "Read visibility through access rows; mutation requires edit; inaccessible/missing filtered objects 404"
+    },
+    {
+      "id": "moment-convert",
+      "path_template": "/api/moments/{moment_id}/convert/",
+      "methods": {
+        "POST": 200
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "Moment",
+      "evidence": "verified_source",
+      "source": "moments/views.py:238",
+      "notes": "Edit required; looking_ahead only; preserves prior reflection; non-string reflection becomes empty"
+    },
+    {
+      "id": "people-list",
+      "path_template": "/api/people/",
+      "methods": {
+        "GET": 200,
+        "POST": 201
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "GET Person[]; POST Person",
+      "evidence": "verified_source",
+      "source": "moments/views.py:72",
+      "notes": "All people visible to authenticated users; order name,id; create sets created_by"
+    },
+    {
+      "id": "person-detail",
+      "path_template": "/api/people/{person_id}/",
+      "methods": {
+        "GET": 200,
+        "PUT": 200,
+        "PATCH": 200,
+        "DELETE": 204
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "Person; DELETE empty",
+      "evidence": "verified_source",
+      "source": "moments/views.py:72",
+      "notes": "Read any person; edit/delete linked user or creator; delete does not resync derived moment access"
+    },
+    {
+      "id": "comments-list",
+      "path_template": "/api/moments/{moment_id}/comments/",
+      "methods": {
+        "GET": 200,
+        "POST": 201
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "GET Comment[]; POST Comment",
+      "evidence": "verified_source",
+      "source": "moments/views.py:300",
+      "notes": "Chronological created_at,id; list can be empty for missing/hidden parent; create comment/edit access"
+    },
+    {
+      "id": "comment-detail",
+      "path_template": "/api/moments/{moment_id}/comments/{comment_id}/",
+      "methods": {
+        "GET": 200,
+        "PUT": 200,
+        "PATCH": 200,
+        "DELETE": 204
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "Comment; DELETE empty",
+      "evidence": "verified_source",
+      "source": "moments/views.py:300",
+      "notes": "Parent-filtered read; change by comment author or moment editor, and current parent visibility"
+    },
+    {
+      "id": "reactions-list",
+      "path_template": "/api/moments/{moment_id}/reactions/",
+      "methods": {
+        "GET": 200,
+        "POST": 201
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "GET Reaction[]; POST Reaction",
+      "evidence": "verified_source",
+      "source": "moments/views.py:322",
+      "notes": "Ordered created_at,id; create comment/edit access; duplicate type per user/moment gives 400"
+    },
+    {
+      "id": "reaction-detail",
+      "path_template": "/api/moments/{moment_id}/reactions/{reaction_id}/",
+      "methods": {
+        "GET": 200,
+        "DELETE": 204
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "Reaction; DELETE empty",
+      "evidence": "verified_source",
+      "source": "moments/views.py:322",
+      "notes": "No PUT/PATCH; delete reacting user or editor and current parent visibility"
+    },
+    {
+      "id": "photos-list",
+      "path_template": "/api/moments/{moment_id}/photos/",
+      "methods": {
+        "GET": 200,
+        "POST": 201
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "GET Photo[]; POST Photo",
+      "evidence": "verified_source",
+      "source": "moments/views.py:263",
+      "notes": "GET requires visible parent (hidden/missing gives 403); uploads edit only; order sort_order,id"
+    },
+    {
+      "id": "photo-detail",
+      "path_template": "/api/moments/{moment_id}/photos/{photo_id}/",
+      "methods": {
+        "GET": 200,
+        "PUT": 200,
+        "PATCH": 200,
+        "DELETE": 204
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "Photo; DELETE empty",
+      "evidence": "verified_source",
+      "source": "moments/views.py:263",
+      "notes": "Edit-only writes; multipart image; replacement currently does not run perform_create thumbnail hook"
+    },
+    {
+      "id": "api-root",
+      "path_template": "/api/",
+      "methods": {
+        "GET": 200
+      },
+      "authentication": "session_then_token_then_basic; IsAuthenticated",
+      "response_shape": "{moments:URL,people:URL}",
+      "evidence": "verified_source",
+      "source": "config/urls.py:52",
+      "notes": "DRF DefaultRouter root and format aliases; infrastructure compatibility, not frontend feature"
+    },
+    {
+      "id": "django-root",
+      "path_template": "/",
+      "methods": {
+        "GET": 200
+      },
+      "authentication": "public",
+      "response_shape": "HTML",
+      "evidence": "verified_source",
+      "source": "config/views.py:5",
+      "notes": "Direct Django landing page; deployed nginx serves SPA instead; view is not method-decorated; function itself accepts other methods subject to Django CSRF middleware; not a protected JSON endpoint"
+    },
+    {
+      "id": "debug-sentry",
+      "path_template": "/api/debug/sentry/",
+      "methods": {},
+      "authentication": "no view authentication; deployment feature flag",
+      "response_shape": "404 when disabled; deliberate exception when enabled",
+      "evidence": "verified_source",
+      "source": "config/views.py:34",
+      "notes": "Never exercise enabled endpoint in compatibility tests; feature flag disabled for probes"
+    }
+  ],
+  "framework_defaults": {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+      "rest_framework.authentication.SessionAuthentication",
+      "rest_framework.authentication.TokenAuthentication",
+      "rest_framework.authentication.BasicAuthentication"
+    ],
+    "DEFAULT_PARSER_CLASSES": [
+      "rest_framework.parsers.JSONParser",
+      "rest_framework.parsers.FormParser",
+      "rest_framework.parsers.MultiPartParser"
+    ],
+    "DEFAULT_RENDERER_CLASSES": [
+      "rest_framework.renderers.JSONRenderer",
+      "rest_framework.renderers.BrowsableAPIRenderer"
+    ],
+    "DEFAULT_PAGINATION_CLASS": null,
+    "PAGE_SIZE": null,
+    "DATETIME_FORMAT": "iso-8601",
+    "DATE_FORMAT": "iso-8601",
+    "COERCE_DECIMAL_TO_STRING": true,
+    "DEFAULT_FILTER_BACKENDS": []
+  },
+  "router_generated_patterns": [
+    {
+      "pattern": "^moments/$",
+      "name": "moment-list",
+      "actions": {
+        "get": "list",
+        "post": "create"
+      }
+    },
+    {
+      "pattern": "^moments\\.(?P<format>[a-z0-9]+)/?$",
+      "name": "moment-list",
+      "actions": {
+        "get": "list",
+        "post": "create"
+      }
+    },
+    {
+      "pattern": "^moments/(?P<pk>[^/.]+)/$",
+      "name": "moment-detail",
+      "actions": {
+        "get": "retrieve",
+        "put": "update",
+        "patch": "partial_update",
+        "delete": "destroy"
+      }
+    },
+    {
+      "pattern": "^moments/(?P<pk>[^/.]+)\\.(?P<format>[a-z0-9]+)/?$",
+      "name": "moment-detail",
+      "actions": {
+        "get": "retrieve",
+        "put": "update",
+        "patch": "partial_update",
+        "delete": "destroy"
+      }
+    },
+    {
+      "pattern": "^moments/(?P<pk>[^/.]+)/convert/$",
+      "name": "moment-convert",
+      "actions": {
+        "post": "convert"
+      }
+    },
+    {
+      "pattern": "^moments/(?P<pk>[^/.]+)/convert\\.(?P<format>[a-z0-9]+)/?$",
+      "name": "moment-convert",
+      "actions": {
+        "post": "convert"
+      }
+    },
+    {
+      "pattern": "^people/$",
+      "name": "person-list",
+      "actions": {
+        "get": "list",
+        "post": "create"
+      }
+    },
+    {
+      "pattern": "^people\\.(?P<format>[a-z0-9]+)/?$",
+      "name": "person-list",
+      "actions": {
+        "get": "list",
+        "post": "create"
+      }
+    },
+    {
+      "pattern": "^people/(?P<pk>[^/.]+)/$",
+      "name": "person-detail",
+      "actions": {
+        "get": "retrieve",
+        "put": "update",
+        "patch": "partial_update",
+        "delete": "destroy"
+      }
+    },
+    {
+      "pattern": "^people/(?P<pk>[^/.]+)\\.(?P<format>[a-z0-9]+)/?$",
+      "name": "person-detail",
+      "actions": {
+        "get": "retrieve",
+        "put": "update",
+        "patch": "partial_update",
+        "delete": "destroy"
+      }
+    },
+    {
+      "pattern": "",
+      "name": "api-root",
+      "actions": null
+    },
+    {
+      "pattern": "<drf_format_suffix:format>",
+      "name": "api-root",
+      "actions": null
+    }
+  ],
+  "serializer_fields": {
+    "PersonSerializer": {
+      "id": {
+        "type": "BigIntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "id",
+        "validators": []
+      },
+      "name": {
+        "type": "CharField",
+        "required": true,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": 120,
+        "source": "name",
+        "validators": [
+          "MaxLengthValidator",
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "linked_user": {
+        "type": "PrimaryKeyRelatedField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": true,
+        "source": "linked_user",
+        "choices": [],
+        "validators": []
+      },
+      "profile_photo": {
+        "type": "ImageField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "max_length": null,
+        "source": "profile_photo",
+        "validators": []
+      },
+      "note": {
+        "type": "CharField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": true,
+        "max_length": 140,
+        "source": "note",
+        "validators": [
+          "MaxLengthValidator",
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "created_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "created_at",
+        "validators": []
+      }
+    },
+    "ProfileSerializer": {
+      "person_id": {
+        "type": "IntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "id",
+        "validators": []
+      },
+      "username": {
+        "type": "CharField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "linked_user.username",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "email": {
+        "type": "EmailField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "linked_user.email",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator",
+          "EmailValidator"
+        ]
+      },
+      "linked_user": {
+        "type": "IntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": true,
+        "min_value": null,
+        "max_value": null,
+        "source": "linked_user_id",
+        "validators": []
+      },
+      "display_name": {
+        "type": "CharField",
+        "required": true,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "name",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "bio": {
+        "type": "CharField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": true,
+        "max_length": null,
+        "source": "note",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "avatar": {
+        "type": "ImageField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": true,
+        "max_length": null,
+        "source": "profile_photo",
+        "validators": []
+      },
+      "moments_authored": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "moments_shared_with_me": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "created_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "created_at",
+        "validators": []
+      }
+    },
+    "PersonProfileSerializer": {
+      "person_id": {
+        "type": "IntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "id",
+        "validators": []
+      },
+      "username": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "email": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "linked_user": {
+        "type": "IntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": true,
+        "min_value": null,
+        "max_value": null,
+        "source": "linked_user_id",
+        "validators": []
+      },
+      "display_name": {
+        "type": "CharField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "name",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "bio": {
+        "type": "CharField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "note",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "avatar": {
+        "type": "ImageField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "max_length": null,
+        "source": "profile_photo",
+        "validators": []
+      },
+      "moments_authored": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "moments_shared_with_me": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "created_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "created_at",
+        "validators": []
+      }
+    },
+    "MomentPhotoSerializer": {
+      "id": {
+        "type": "BigIntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "id",
+        "validators": []
+      },
+      "image": {
+        "type": "ImageField",
+        "required": true,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "max_length": 100,
+        "source": "image",
+        "validators": []
+      },
+      "thumbnail": {
+        "type": "ImageField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "max_length": null,
+        "source": "thumbnail",
+        "validators": []
+      },
+      "caption": {
+        "type": "CharField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": true,
+        "max_length": 240,
+        "source": "caption",
+        "validators": [
+          "MaxLengthValidator",
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "sort_order": {
+        "type": "IntegerField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": "0",
+        "max_value": "9223372036854775807",
+        "source": "sort_order",
+        "validators": [
+          "MaxValueValidator",
+          "MinValueValidator"
+        ]
+      },
+      "created_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "created_at",
+        "validators": []
+      }
+    },
+    "MomentPersonWriteSerializer": {
+      "person_id": {
+        "type": "IntegerField",
+        "required": true,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "person_id",
+        "validators": []
+      },
+      "role": {
+        "type": "ChoiceField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "source": "role",
+        "choices": [
+          "present"
+        ],
+        "default": "present",
+        "validators": []
+      }
+    },
+    "MomentAccessWriteSerializer": {
+      "user_id": {
+        "type": "IntegerField",
+        "required": true,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "user_id",
+        "validators": []
+      },
+      "access_level": {
+        "type": "ChoiceField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "source": "access_level",
+        "choices": [
+          "view",
+          "comment",
+          "edit"
+        ],
+        "default": "view",
+        "validators": []
+      }
+    },
+    "MomentSerializer": {
+      "id": {
+        "type": "BigIntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "id",
+        "validators": []
+      },
+      "author": {
+        "type": "PrimaryKeyRelatedField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "author",
+        "choices": [],
+        "validators": []
+      },
+      "author_username": {
+        "type": "CharField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "author.username",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "author_person_id": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "author_avatar": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "moment_type": {
+        "type": "ChoiceField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "source": "moment_type",
+        "choices": [
+          "past",
+          "looking_ahead"
+        ],
+        "validators": []
+      },
+      "countdown_phrase": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "kind": {
+        "type": "ChoiceField",
+        "required": true,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "source": "kind",
+        "choices": [
+          "sunrise",
+          "sunset",
+          "other"
+        ],
+        "validators": []
+      },
+      "date": {
+        "type": "DateField",
+        "required": true,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "source": "date",
+        "validators": []
+      },
+      "observed_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": true,
+        "source": "observed_at",
+        "validators": []
+      },
+      "calculated_light_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": true,
+        "source": "calculated_light_at",
+        "validators": []
+      },
+      "title": {
+        "type": "CharField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": true,
+        "max_length": 140,
+        "source": "title",
+        "validators": [
+          "MaxLengthValidator",
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "bible_verse": {
+        "type": "CharField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": true,
+        "max_length": 300,
+        "source": "bible_verse",
+        "validators": [
+          "MaxLengthValidator",
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "reflection": {
+        "type": "CharField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": true,
+        "max_length": null,
+        "source": "reflection",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "original_looking_ahead_note": {
+        "type": "CharField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "original_looking_ahead_note",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "location_name": {
+        "type": "CharField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": true,
+        "max_length": 200,
+        "source": "location_name",
+        "validators": [
+          "MaxLengthValidator",
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "latitude": {
+        "type": "DecimalField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": true,
+        "max_digits": 9,
+        "decimal_places": 6,
+        "min_value": null,
+        "max_value": null,
+        "source": "latitude",
+        "validators": []
+      },
+      "longitude": {
+        "type": "DecimalField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": true,
+        "max_digits": 9,
+        "decimal_places": 6,
+        "min_value": null,
+        "max_value": null,
+        "source": "longitude",
+        "validators": []
+      },
+      "visibility_mode": {
+        "type": "ChoiceField",
+        "required": false,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "source": "visibility_mode",
+        "choices": [
+          "private",
+          "tagged",
+          "custom",
+          "friends"
+        ],
+        "validators": []
+      },
+      "photos": {
+        "type": "ListSerializer",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "max_length": null,
+        "source": "photos",
+        "validators": []
+      },
+      "access_list": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "my_access": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "tagged_people": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "comments_count": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "reactions_count": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "people": {
+        "type": "ListSerializer",
+        "required": false,
+        "read_only": false,
+        "write_only": true,
+        "allow_null": false,
+        "max_length": null,
+        "source": "people",
+        "validators": []
+      },
+      "access": {
+        "type": "ListSerializer",
+        "required": false,
+        "read_only": false,
+        "write_only": true,
+        "allow_null": false,
+        "max_length": null,
+        "source": "access",
+        "validators": []
+      },
+      "created_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "created_at",
+        "validators": []
+      },
+      "updated_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "updated_at",
+        "validators": []
+      }
+    },
+    "FriendshipSerializer": {
+      "id": {
+        "type": "BigIntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "id",
+        "validators": []
+      },
+      "requester_id": {
+        "type": "IntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "requester.id",
+        "validators": []
+      },
+      "requester_person_id": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "requester_username": {
+        "type": "CharField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "requester.username",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "requester_avatar": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "addressee_id": {
+        "type": "IntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "addressee.id",
+        "validators": []
+      },
+      "addressee_person_id": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "addressee_username": {
+        "type": "CharField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "addressee.username",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "addressee_avatar": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "status": {
+        "type": "ChoiceField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "source": "status",
+        "choices": [
+          "pending",
+          "accepted"
+        ],
+        "validators": []
+      },
+      "direction": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "created_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "created_at",
+        "validators": []
+      },
+      "accepted_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": true,
+        "source": "accepted_at",
+        "validators": []
+      }
+    },
+    "FriendshipRequestSerializer": {
+      "user_id": {
+        "type": "IntegerField",
+        "required": true,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "user_id",
+        "validators": []
+      }
+    },
+    "CommentSerializer": {
+      "id": {
+        "type": "BigIntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "id",
+        "validators": []
+      },
+      "moment": {
+        "type": "PrimaryKeyRelatedField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "moment",
+        "choices": [],
+        "validators": []
+      },
+      "author": {
+        "type": "PrimaryKeyRelatedField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "author",
+        "choices": [],
+        "validators": []
+      },
+      "author_username": {
+        "type": "CharField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "author.username",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "text": {
+        "type": "CharField",
+        "required": true,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "text",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "created_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "created_at",
+        "validators": []
+      },
+      "updated_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "updated_at",
+        "validators": []
+      }
+    },
+    "ReactionSerializer": {
+      "id": {
+        "type": "BigIntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "id",
+        "validators": []
+      },
+      "moment": {
+        "type": "PrimaryKeyRelatedField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "moment",
+        "choices": [],
+        "validators": []
+      },
+      "user": {
+        "type": "PrimaryKeyRelatedField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "user",
+        "choices": [],
+        "validators": []
+      },
+      "user_username": {
+        "type": "CharField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "user.username",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "type": {
+        "type": "ChoiceField",
+        "required": true,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "source": "type",
+        "choices": [
+          "heart",
+          "glow",
+          "wow"
+        ],
+        "validators": []
+      },
+      "created_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "created_at",
+        "validators": []
+      }
+    },
+    "NotificationSerializer": {
+      "id": {
+        "type": "BigIntegerField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "min_value": null,
+        "max_value": null,
+        "source": "id",
+        "validators": []
+      },
+      "type": {
+        "type": "ChoiceField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "source": "type",
+        "choices": [
+          "friend_posted",
+          "friend_request_received",
+          "friend_request_accepted",
+          "moment_commented",
+          "moment_reacted",
+          "mentioned"
+        ],
+        "validators": []
+      },
+      "user": {
+        "type": "PrimaryKeyRelatedField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "user",
+        "choices": [],
+        "validators": []
+      },
+      "actor": {
+        "type": "PrimaryKeyRelatedField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "actor",
+        "choices": [],
+        "validators": []
+      },
+      "actor_username": {
+        "type": "CharField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": null,
+        "source": "actor.username",
+        "validators": [
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "actor_avatar": {
+        "type": "SerializerMethodField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "*",
+        "validators": []
+      },
+      "moment": {
+        "type": "PrimaryKeyRelatedField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": true,
+        "source": "moment",
+        "choices": [],
+        "validators": []
+      },
+      "comment": {
+        "type": "PrimaryKeyRelatedField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": true,
+        "source": "comment",
+        "choices": [],
+        "validators": []
+      },
+      "friendship": {
+        "type": "PrimaryKeyRelatedField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": true,
+        "source": "friendship",
+        "choices": [],
+        "validators": []
+      },
+      "read_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": true,
+        "source": "read_at",
+        "validators": []
+      },
+      "created_at": {
+        "type": "DateTimeField",
+        "required": false,
+        "read_only": true,
+        "write_only": false,
+        "allow_null": false,
+        "source": "created_at",
+        "validators": []
+      }
+    },
+    "PushDeviceRegisterSerializer": {
+      "expo_push_token": {
+        "type": "CharField",
+        "required": true,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "max_length": 200,
+        "source": "expo_push_token",
+        "validators": [
+          "MaxLengthValidator",
+          "ProhibitNullCharactersValidator",
+          "ProhibitSurrogateCharactersValidator"
+        ]
+      },
+      "platform": {
+        "type": "ChoiceField",
+        "required": true,
+        "read_only": false,
+        "write_only": false,
+        "allow_null": false,
+        "allow_blank": false,
+        "source": "platform",
+        "choices": [
+          "ios",
+          "android"
+        ],
+        "validators": []
+      }
+    }
+  },
+  "django_model_on_delete": [
+    {
+      "model": "Person",
+      "field": "created_by",
+      "target": "User",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "Person",
+      "field": "linked_user",
+      "target": "User",
+      "on_delete": "SET_NULL",
+      "nullable": true
+    },
+    {
+      "model": "Moment",
+      "field": "author",
+      "target": "User",
+      "on_delete": "PROTECT",
+      "nullable": false
+    },
+    {
+      "model": "MomentPhoto",
+      "field": "moment",
+      "target": "Moment",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "MomentPerson",
+      "field": "moment",
+      "target": "Moment",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "MomentPerson",
+      "field": "person",
+      "target": "Person",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "MomentAccess",
+      "field": "moment",
+      "target": "Moment",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "MomentAccess",
+      "field": "user",
+      "target": "User",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "MomentAccess",
+      "field": "granted_by",
+      "target": "User",
+      "on_delete": "SET_NULL",
+      "nullable": true
+    },
+    {
+      "model": "Friendship",
+      "field": "requester",
+      "target": "User",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "Friendship",
+      "field": "addressee",
+      "target": "User",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "Comment",
+      "field": "moment",
+      "target": "Moment",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "Comment",
+      "field": "author",
+      "target": "User",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "Reaction",
+      "field": "moment",
+      "target": "Moment",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "Reaction",
+      "field": "user",
+      "target": "User",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "Notification",
+      "field": "user",
+      "target": "User",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "Notification",
+      "field": "actor",
+      "target": "User",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "model": "Notification",
+      "field": "moment",
+      "target": "Moment",
+      "on_delete": "CASCADE",
+      "nullable": true
+    },
+    {
+      "model": "Notification",
+      "field": "comment",
+      "target": "Comment",
+      "on_delete": "CASCADE",
+      "nullable": true
+    },
+    {
+      "model": "Notification",
+      "field": "friendship",
+      "target": "Friendship",
+      "on_delete": "CASCADE",
+      "nullable": true
+    },
+    {
+      "model": "PushDevice",
+      "field": "user",
+      "target": "User",
+      "on_delete": "CASCADE",
+      "nullable": false
+    }
+  ],
+  "registered_admin_models": [
+    {
+      "model": "auth.Group",
+      "admin": "GroupAdmin",
+      "list_display": [
+        "__str__"
+      ],
+      "search_fields": [
+        "name"
+      ],
+      "list_filter": [],
+      "inlines": []
+    },
+    {
+      "model": "authtoken.TokenProxy",
+      "admin": "TokenAdmin",
+      "list_display": [
+        "key",
+        "user",
+        "created"
+      ],
+      "search_fields": [
+        "user__username"
+      ],
+      "list_filter": [
+        "created"
+      ],
+      "inlines": []
+    },
+    {
+      "model": "auth.User",
+      "admin": "RayUserAdmin",
+      "list_display": [
+        "username",
+        "email",
+        "first_name",
+        "last_name",
+        "is_staff"
+      ],
+      "search_fields": [
+        "username",
+        "first_name",
+        "last_name",
+        "email"
+      ],
+      "list_filter": [
+        "is_staff",
+        "is_superuser",
+        "is_active",
+        "groups"
+      ],
+      "inlines": [
+        "PersonProfileInline"
+      ]
+    },
+    {
+      "model": "moments.Person",
+      "admin": "PersonAdmin",
+      "list_display": [
+        "id",
+        "name",
+        "created_by",
+        "linked_user",
+        "created_at"
+      ],
+      "search_fields": [
+        "name",
+        "linked_user__username",
+        "linked_user__email"
+      ],
+      "list_filter": [
+        "created_at"
+      ],
+      "inlines": []
+    },
+    {
+      "model": "moments.Moment",
+      "admin": "MomentAdmin",
+      "list_display": [
+        "id",
+        "moment_type",
+        "kind",
+        "date",
+        "author",
+        "visibility_mode",
+        "created_at"
+      ],
+      "search_fields": [
+        "title",
+        "bible_verse",
+        "reflection",
+        "location_name"
+      ],
+      "list_filter": [
+        "moment_type",
+        "kind",
+        "visibility_mode"
+      ],
+      "inlines": [
+        "MomentPhotoInline",
+        "MomentPersonInline",
+        "MomentAccessInline"
+      ]
+    },
+    {
+      "model": "moments.Comment",
+      "admin": "CommentAdmin",
+      "list_display": [
+        "id",
+        "moment",
+        "author",
+        "created_at"
+      ],
+      "search_fields": [],
+      "list_filter": [],
+      "inlines": []
+    },
+    {
+      "model": "moments.Reaction",
+      "admin": "ReactionAdmin",
+      "list_display": [
+        "id",
+        "moment",
+        "user",
+        "type",
+        "created_at"
+      ],
+      "search_fields": [],
+      "list_filter": [],
+      "inlines": []
+    },
+    {
+      "model": "moments.Friendship",
+      "admin": "FriendshipAdmin",
+      "list_display": [
+        "id",
+        "requester",
+        "addressee",
+        "status",
+        "created_at",
+        "accepted_at"
+      ],
+      "search_fields": [],
+      "list_filter": [
+        "status"
+      ],
+      "inlines": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "AUTH-ANON",
+      "route_id": "moments-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/0",
+      "current_status": 403,
+      "migration_disposition": "review_contract_mismatch",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:81"
+    },
+    {
+      "id": "AUTH-BAD-TOKEN",
+      "route_id": "auth-me",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/1",
+      "current_status": 403,
+      "migration_disposition": "review_contract_mismatch",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:82"
+    },
+    {
+      "id": "AUTH-MALFORMED-TOKEN",
+      "route_id": "auth-me",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/2",
+      "current_status": 403,
+      "migration_disposition": "review_contract_mismatch",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:83"
+    },
+    {
+      "id": "AUTH-TOKEN",
+      "route_id": "auth-me",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/3",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:84"
+    },
+    {
+      "id": "AUTH-INACTIVE",
+      "route_id": "auth-me",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/4",
+      "current_status": 403,
+      "migration_disposition": "review_contract_mismatch",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:87"
+    },
+    {
+      "id": "FEED-SHAPE",
+      "route_id": "moments-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/5",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:90"
+    },
+    {
+      "id": "FEED-QUERY",
+      "route_id": "moments-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/",
+        "query": "page=2&limit=1&ordering=id"
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/6",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:91"
+    },
+    {
+      "id": "DETAIL-HIDDEN",
+      "route_id": "moment-detail",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/1/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/7",
+      "current_status": 404,
+      "migration_disposition": "preserve",
+      "target_status": 404,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:92"
+    },
+    {
+      "id": "DETAIL-MISSING",
+      "route_id": "moment-detail",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/999999/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/8",
+      "current_status": 404,
+      "migration_disposition": "preserve",
+      "target_status": 404,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:93"
+    },
+    {
+      "id": "DETAIL-VIEW",
+      "route_id": "moment-detail",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/2/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/9",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:94"
+    },
+    {
+      "id": "WRITE-VIEW-DENIED",
+      "route_id": "moment-detail",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/moments/2/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/10",
+      "current_status": 403,
+      "migration_disposition": "preserve",
+      "target_status": 403,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:95"
+    },
+    {
+      "id": "COMMENT-VIEW-DENIED",
+      "route_id": "comments-list",
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/2/comments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/11",
+      "current_status": 403,
+      "migration_disposition": "preserve",
+      "target_status": 403,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:96"
+    },
+    {
+      "id": "COMMENT-CREATE",
+      "route_id": "comments-list",
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/2/comments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/12",
+      "current_status": 201,
+      "migration_disposition": "preserve",
+      "target_status": 201,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:97"
+    },
+    {
+      "id": "NESTED-MISMATCH",
+      "route_id": "comment-detail",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/1/comments/1/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/13",
+      "current_status": 404,
+      "migration_disposition": "preserve",
+      "target_status": 404,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:98"
+    },
+    {
+      "id": "NESTED-HIDDEN-COMMENTS",
+      "route_id": "comments-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/1/comments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/14",
+      "current_status": 200,
+      "migration_disposition": "review_contract_mismatch",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:99"
+    },
+    {
+      "id": "NESTED-MISSING-COMMENTS",
+      "route_id": "comments-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/999999/comments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/15",
+      "current_status": 200,
+      "migration_disposition": "review_contract_mismatch",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:100"
+    },
+    {
+      "id": "NESTED-HIDDEN-PHOTOS",
+      "route_id": "photos-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/1/photos/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/16",
+      "current_status": 403,
+      "migration_disposition": "review_contract_mismatch",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:101"
+    },
+    {
+      "id": "REACTION-CREATE",
+      "route_id": "reactions-list",
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/2/reactions/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/17",
+      "current_status": 201,
+      "migration_disposition": "preserve",
+      "target_status": 201,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:102"
+    },
+    {
+      "id": "REACTION-DUPLICATE",
+      "route_id": "reactions-list",
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/2/reactions/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/18",
+      "current_status": 400,
+      "migration_disposition": "preserve",
+      "target_status": 400,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:103"
+    },
+    {
+      "id": "METHOD-DENIED",
+      "route_id": "reaction-detail",
+      "request": {
+        "method": "PUT",
+        "path": "/api/moments/2/reactions/1/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/19",
+      "current_status": 405,
+      "migration_disposition": "preserve",
+      "target_status": 405,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:104"
+    },
+    {
+      "id": "FORMAT-SUFFIX",
+      "route_id": "moments-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments.json",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/20",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:105"
+    },
+    {
+      "id": "SLASH-REDIRECT",
+      "route_id": "moments-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/21",
+      "current_status": 301,
+      "migration_disposition": "preserve",
+      "target_status": 301,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:106"
+    },
+    {
+      "id": "EMPTY-PHOTO",
+      "route_id": "photos-list",
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/2/photos/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/22",
+      "current_status": 400,
+      "migration_disposition": "preserve",
+      "target_status": 400,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:107"
+    },
+    {
+      "id": "EMPTY-MOMENT",
+      "route_id": "moments-list",
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/23",
+      "current_status": 400,
+      "migration_disposition": "preserve",
+      "target_status": 400,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:108"
+    },
+    {
+      "id": "MALFORMED-JSON",
+      "route_id": "moments-list",
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/24",
+      "current_status": 400,
+      "migration_disposition": "preserve",
+      "target_status": 400,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:109"
+    },
+    {
+      "id": "BODY-UNSUPPORTED",
+      "route_id": "moments-list",
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/25",
+      "current_status": 415,
+      "migration_disposition": "preserve",
+      "target_status": 415,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:110"
+    },
+    {
+      "id": "HEAD-FEED",
+      "route_id": "moments-list",
+      "request": {
+        "method": "HEAD",
+        "path": "/api/moments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/26",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:111"
+    },
+    {
+      "id": "OPTIONS-FEED",
+      "route_id": "moments-list",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/moments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/27",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:112"
+    },
+    {
+      "id": "BROWSER-CSRF-DENIED",
+      "route_id": "auth-login",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/28",
+      "current_status": 403,
+      "migration_disposition": "preserve",
+      "target_status": 403,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:114"
+    },
+    {
+      "id": "BROWSER-CSRF",
+      "route_id": "auth-csrf",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/csrf/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/29",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:115"
+    },
+    {
+      "id": "BROWSER-LOGIN",
+      "route_id": "auth-login",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/30",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:117"
+    },
+    {
+      "id": "AUTH-SESSION-PRECEDENCE",
+      "route_id": "auth-me",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/31",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:118"
+    },
+    {
+      "id": "AUTH-LOGIN-BAD",
+      "route_id": "auth-token",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/token/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/32",
+      "current_status": 400,
+      "migration_disposition": "preserve",
+      "target_status": 400,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:119"
+    },
+    {
+      "id": "TOKEN-REUSE",
+      "route_id": "auth-token",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/token/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/33",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:122"
+    },
+    {
+      "id": "AUTH-ALLOWANY-SESSION-CSRF",
+      "route_id": "auth-token",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/token/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/34",
+      "current_status": 403,
+      "migration_disposition": "review_contract_mismatch",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:123"
+    },
+    {
+      "id": "AUTH-BASIC-GLOBAL",
+      "route_id": "moments-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/35",
+      "current_status": 200,
+      "migration_disposition": "review_contract_mismatch",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:126"
+    },
+    {
+      "id": "AUTH-BASIC-ME",
+      "route_id": "auth-me",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/36",
+      "current_status": 403,
+      "migration_disposition": "review_contract_mismatch",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:127"
+    },
+    {
+      "id": "READONLY-IGNORED",
+      "route_id": "moments-list",
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/37",
+      "current_status": 201,
+      "migration_disposition": "preserve",
+      "target_status": 201,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:128"
+    },
+    {
+      "id": "DEFECT-CUSTOM-PATCH",
+      "route_id": "moment-detail",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/moments/2/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/38",
+      "current_status": 200,
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:131"
+    },
+    {
+      "id": "DEFECT-CLAIM-IDENTITY",
+      "route_id": "profile-me",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/profile/me/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/39",
+      "current_status": 200,
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:136"
+    },
+    {
+      "id": "DEFECT-CLAIM-ATOMICITY",
+      "route_id": "profile-me",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/profile/me/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/40",
+      "current_status": 400,
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:141"
+    },
+    {
+      "id": "DEFECT-AUTHOR-ACCESS-ROW",
+      "route_id": "moment-detail",
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/5/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/41",
+      "current_status": 404,
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:145"
+    },
+    {
+      "id": "DEFECT-PERSON-DELETE-ACCESS",
+      "route_id": "person-detail",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/people/3/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/42",
+      "current_status": 204,
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:150"
+    },
+    {
+      "id": "DEFECT-NOTIFICATION-VISIBILITY",
+      "route_id": "notification-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/43",
+      "current_status": 200,
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:156"
+    },
+    {
+      "id": "DEFECT-LOGIN-NONOBJECT",
+      "route_id": "auth-login",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/44",
+      "current_status": 500,
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:159"
+    },
+    {
+      "id": "DEFECT-DUPLICATE-TAGS",
+      "route_id": "moments-list",
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/45",
+      "current_status": 500,
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:161"
+    },
+    {
+      "id": "NOTIFICATION-LIST",
+      "route_id": "notification-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/46",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:163"
+    },
+    {
+      "id": "NOTIFICATION-READALL",
+      "route_id": "notification-readall",
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/read-all/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/47",
+      "current_status": 204,
+      "migration_disposition": "preserve",
+      "target_status": 204,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:164"
+    },
+    {
+      "id": "PROFILE-UNLINKED",
+      "route_id": "profile-me",
+      "request": {
+        "method": "GET",
+        "path": "/api/profile/me/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/48",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:165"
+    },
+    {
+      "id": "SHARING-USERS",
+      "route_id": "auth-users",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/users/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/49",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:166"
+    },
+    {
+      "id": "API-ROOT",
+      "route_id": "api-root",
+      "request": {
+        "method": "GET",
+        "path": "/api/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/50",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:167"
+    },
+    {
+      "id": "TOKEN-REVOKE",
+      "route_id": "auth-token-revoke",
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/token/revoke/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/51",
+      "current_status": 200,
+      "migration_disposition": "preserve",
+      "target_status": 200,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:168"
+    },
+    {
+      "id": "TOKEN-REVOKED",
+      "route_id": "auth-me",
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      },
+      "evidence": "observed",
+      "observation_ref": "api-contract-observations.json#/observations/52",
+      "current_status": 403,
+      "migration_disposition": "review_contract_mismatch",
+      "target_status": null,
+      "preconditions": "See isolated characterization setup and the API contract fixture matrix; canonical reusable fixture IDs are assigned in EX-005.",
+      "assertions": [
+        "status",
+        "body shape and types",
+        "authorization and side effects for this case"
+      ],
+      "source": "docs/migration/api-contract-probes.py:169"
+    },
+    {
+      "id": "ORDER-TIES",
+      "route_id": "moments-list",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "author with multiple dates, null/non-null observed_at and tied timestamps",
+      "assertions": [
+        "-date,-observed_at,-created_at,-id; no duplicate rows"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "GRANTS-MATRIX",
+      "route_id": "moment-detail",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "author/view/comment/edit/outsider across private/tagged/custom/friends",
+      "assertions": [
+        "read and write policy matrix; no staff bypass on ordinary API"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "FRIENDS-BACKFILL",
+      "route_id": "friend-accept",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "friends-only moments predate pending request",
+      "assertions": [
+        "accept grants both sides historical access atomically"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "FRIENDS-REMOVE",
+      "route_id": "friend-delete",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "accepted pair with existing friends-only moments and unrelated custom grants",
+      "assertions": [
+        "friend-derived grants revoked; custom grants retained"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "FRIENDS-RECIPROCAL",
+      "route_id": "friend-request",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "opposite pending request",
+      "assertions": [
+        "200 accepted rather than creating second unordered pair"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "FRIENDS-INVALID",
+      "route_id": "friend-request",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "self, unknown user, duplicate pending, already accepted",
+      "assertions": [
+        "400 with endpoint-specific detail/user_id shape"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "FRIENDS-ACCEPT-DENIED",
+      "route_id": "friend-accept",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "non-addressee, unknown, already accepted",
+      "assertions": [
+        "404 for missing/wrong addressee; 400 already accepted"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "PEOPLE-WRITE",
+      "route_id": "person-detail",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "person creator, linked user, unrelated authenticated user",
+      "assertions": [
+        "only creator/linked can change or delete"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "PROFILE-PRIVACY",
+      "route_id": "profile-person",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "self/friend/shared-tag/outsider/unlinked person",
+      "assertions": [
+        "404 outside visibility; review exposure of linked account email"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "REGISTRATION-POLICY",
+      "route_id": "auth-register",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "enabled/disabled/invite/case-insensitive duplicate and invalid fields",
+      "assertions": [
+        "400 fields map; successful user/profile/session all-or-nothing"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "TOKEN-REGISTRATION",
+      "route_id": "auth-token-register",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "new username and invite variants",
+      "assertions": [
+        "201 token plus Me, linked profile; failure cleanup verified"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "BROWSER-LOGOUT",
+      "route_id": "auth-logout",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "valid session with CSRF",
+      "assertions": [
+        "session revoked and detail ok; native token lifecycle independent"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "CONVERT-TRANSITION",
+      "route_id": "moment-convert",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "looking_ahead with reflection; editor/viewer/already-past",
+      "assertions": [
+        "only edit allowed; old note preserved; direct type PATCH rejected"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "LOOKAHEAD-DATE",
+      "route_id": "moments-list",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "today/future/past around Chicago midnight and DST",
+      "assertions": [
+        "create rejects past looking_ahead; countdown exact phrases"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "PHOTO-ROUNDTRIP",
+      "route_id": "photos-list",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "editor/viewer; valid JPEG/rotated/invalid and oversized image",
+      "assertions": [
+        "201 supported multipart; editor-only writes; original and thumbnail fetchable"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "PHOTO-REPLACE",
+      "route_id": "photo-detail",
+      "evidence": "inferred",
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "existing image and thumbnail",
+      "assertions": [
+        "review stale thumbnail; replacement should reflect new image without unrelated file loss"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "DELETE-CASCADE",
+      "route_id": "moment-detail",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "moment with photos/tags/access/comments/reactions/notifications",
+      "assertions": [
+        "relational cascade equivalent; define storage cleanup separately"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "USER-DELETE-PROTECT",
+      "route_id": null,
+      "evidence": "unresolved",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "author with moments and dependent users/profiles",
+      "assertions": [
+        "Django PROTECT versus CASCADE/SET_NULL respected; raw SQL is not equivalent"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "NOTIFICATION-CAP",
+      "route_id": "notification-list",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "more than 100 mixed read/unread rows",
+      "assertions": [
+        "newest 100 results; unread count across all rows"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "PUSH-OWNERSHIP",
+      "route_id": "push-register",
+      "evidence": "inferred",
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "same synthetic Expo token registered to different accounts",
+      "assertions": [
+        "record current reassignment; decide ownership verification and redaction"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "VALIDATION-RELATIONS",
+      "route_id": "moments-list",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "unknown/duplicate people, invalid/nonexistent access users",
+      "assertions": [
+        "no partial writes; validate rather than preserve uncaught integrity errors"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "CLIENT-AUTH-FAILURE",
+      "route_id": "auth-me",
+      "evidence": "inferred",
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "expired/revoked token or anonymous browser",
+      "assertions": [
+        "resolve 401-only client handling versus actual 403 without conflating permission failures"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "CORS-ORIGIN",
+      "route_id": "auth-csrf",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "allowed/disallowed credentialed origins and unsafe session requests",
+      "assertions": [
+        "CORS allowlist and CSRF origin checks separately enforced"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "MEDIA-ACCESS",
+      "route_id": null,
+      "evidence": "unresolved",
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "hidden moment image key under local versus private S3 storage",
+      "assertions": [
+        "review direct-media access policy; endpoint ACL alone does not protect public local files"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "PUT-PATCH-VALIDATION",
+      "route_id": "moment-detail",
+      "evidence": "inferred",
+      "migration_disposition": "verify_intended_behavior",
+      "target_status": null,
+      "preconditions": "missing required kind/date on PUT versus PATCH; readonly/unknown fields",
+      "assertions": [
+        "PUT requirements, partial omission and ignored readonly fields explicit"
+      ],
+      "observation_ref": null
+    },
+    {
+      "id": "NONOBJECT-REGISTRATION",
+      "route_id": "auth-register",
+      "evidence": "inferred",
+      "migration_disposition": "review_and_correct",
+      "target_status": null,
+      "preconditions": "valid JSON array/null/scalar and malformed JSON",
+      "assertions": [
+        "clean validation rejection; no partial account/profile creation"
+      ],
+      "observation_ref": null
+    }
+  ],
+  "proof_scope_note": "Token-only read proof; session/Basic/browser lifecycle cases remain full-migration checks. Resolve auth failure status/client mismatch before finalizing denial expectations.",
+  "admin_metadata_scope": "Registered class attributes from installed Django/DRF; dynamic list columns and form/action semantics require source/EX-003 review."
+}

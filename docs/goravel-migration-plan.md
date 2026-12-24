@@ -1,6 +1,6 @@
 # Ray: Goravel migration implementation backlog
 
-Status: execution begun with EX-001 (reference inventory ready for review);
+Status: EX-001 committed and EX-002 contract inventory ready for review;
 Ray runtime implementation has not started. Execute only
 individually authorized increments using the companion
 [execution plan](goravel-execution-plan.md) and
@@ -533,7 +533,7 @@ Suggested sequence when implementation resumes:
 6. Schedule N2/A9/A10 separately if their value warrants the operational cost.
 
 Some workstreams can overlap once prerequisites are complete. No required task
-depends on a follow-up task. EX-001 is ready for review; later increments require
+depends on a follow-up task. EX-002 is ready for review; later increments require
 individual authorization. Admin architecture D9 does not block the proof.
 
 ## Required retirement gate

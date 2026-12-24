@@ -6,8 +6,9 @@ The proposed [Goravel migration implementation plan](docs/goravel-migration-plan
 includes release classifications, task dependencies, memory-efficiency measurements,
 and the required admin replacement (frontend/shared toolkit deferred). The planned
 backend lives in `ray-go/`; SQLite, systemd, and nginx are retained. EX-001's
-[Quickmill source inventory](docs/migration/quickmill-reuse.md) is ready for review;
-Ray runtime implementation has not started.
+[Quickmill source inventory](docs/migration/quickmill-reuse.md) is committed;
+EX-002's [API contract inventory](docs/migration/api-contracts.md) is ready for
+review. Ray runtime implementation has not started.
 Use the companion [execution increments](docs/goravel-execution-plan.md) and
 [progress log](docs/goravel-progress.md) to authorize and resume one bounded session
 at a time.

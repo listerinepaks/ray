@@ -1,0 +1,1733 @@
+{
+  "scope": "EX-002 isolated local behavioral probes, not the EX-005 reusable fixture implementation",
+  "frameworks": {
+    "django": "5.2.13",
+    "drf": "3.17.1"
+  },
+  "environment": {
+    "database": ":memory:",
+    "debug": false,
+    "scheme": "https",
+    "host": "testserver",
+    "storage": "temporary local directory",
+    "sentry": "disabled",
+    "push": "mocked; network transport forbidden",
+    "production_access": false
+  },
+  "source_revision": "aa57d1709418c84c47dfc564732e2787556a1acf",
+  "observations": [
+    {
+      "case_id": "AUTH-ANON",
+      "status": 403,
+      "content_type": "application/json",
+      "body": {
+        "detail": "Authentication credentials were not provided."
+      },
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "AUTH-BAD-TOKEN",
+      "status": 403,
+      "content_type": "application/json",
+      "body": {
+        "detail": "Invalid token."
+      },
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "AUTH-MALFORMED-TOKEN",
+      "status": 403,
+      "content_type": "application/json",
+      "body": {
+        "detail": "Invalid token header. No credentials provided."
+      },
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "AUTH-TOKEN",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "id": 2,
+        "username": "viewer",
+        "email": "viewer@example.invalid",
+        "groups": []
+      },
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "AUTH-INACTIVE",
+      "status": 403,
+      "content_type": "application/json",
+      "body": {
+        "detail": "User inactive or deleted."
+      },
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "FEED-SHAPE",
+      "status": 200,
+      "content_type": "application/json",
+      "body": [
+        {
+          "id": 2,
+          "author": 1,
+          "author_username": "author",
+          "author_person_id": null,
+          "author_avatar": null,
+          "moment_type": "past",
+          "countdown_phrase": null,
+          "kind": "sunrise",
+          "date": "2026-12-23",
+          "observed_at": null,
+          "calculated_light_at": null,
+          "title": "shared",
+          "bible_verse": "",
+          "reflection": "",
+          "original_looking_ahead_note": "",
+          "location_name": "",
+          "latitude": "41.123456",
+          "longitude": "-87.123456",
+          "visibility_mode": "custom",
+          "photos": [],
+          "access_list": [
+            {
+              "user_id": 1,
+              "access_level": "edit"
+            },
+            {
+              "user_id": 2,
+              "access_level": "view"
+            },
+            {
+              "user_id": 3,
+              "access_level": "comment"
+            },
+            {
+              "user_id": 4,
+              "access_level": "edit"
+            }
+          ],
+          "my_access": "view",
+          "tagged_people": [],
+          "comments_count": 0,
+          "reactions_count": 0,
+          "created_at": "2026-12-23T19:50:36.832042-06:00",
+          "updated_at": "2026-12-23T19:50:36.832049-06:00"
+        }
+      ],
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "FEED-QUERY",
+      "status": 200,
+      "content_type": "application/json",
+      "body": [
+        {
+          "id": 2,
+          "author": 1,
+          "author_username": "author",
+          "author_person_id": null,
+          "author_avatar": null,
+          "moment_type": "past",
+          "countdown_phrase": null,
+          "kind": "sunrise",
+          "date": "2026-12-23",
+          "observed_at": null,
+          "calculated_light_at": null,
+          "title": "shared",
+          "bible_verse": "",
+          "reflection": "",
+          "original_looking_ahead_note": "",
+          "location_name": "",
+          "latitude": "41.123456",
+          "longitude": "-87.123456",
+          "visibility_mode": "custom",
+          "photos": [],
+          "access_list": [
+            {
+              "user_id": 1,
+              "access_level": "edit"
+            },
+            {
+              "user_id": 2,
+              "access_level": "view"
+            },
+            {
+              "user_id": 3,
+              "access_level": "comment"
+            },
+            {
+              "user_id": 4,
+              "access_level": "edit"
+            }
+          ],
+          "my_access": "view",
+          "tagged_people": [],
+          "comments_count": 0,
+          "reactions_count": 0,
+          "created_at": "2026-12-23T19:50:36.832042-06:00",
+          "updated_at": "2026-12-23T19:50:36.832049-06:00"
+        }
+      ],
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/",
+        "query": "page=2&limit=1&ordering=id"
+      }
+    },
+    {
+      "case_id": "DETAIL-HIDDEN",
+      "status": 404,
+      "content_type": "application/json",
+      "body": {
+        "detail": "No Moment matches the given query."
+      },
+      "headers": {
+        "Allow": "GET, PUT, PATCH, DELETE, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/1/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "DETAIL-MISSING",
+      "status": 404,
+      "content_type": "application/json",
+      "body": {
+        "detail": "No Moment matches the given query."
+      },
+      "headers": {
+        "Allow": "GET, PUT, PATCH, DELETE, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/999999/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "DETAIL-VIEW",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "id": 2,
+        "author": 1,
+        "author_username": "author",
+        "author_person_id": null,
+        "author_avatar": null,
+        "moment_type": "past",
+        "countdown_phrase": null,
+        "kind": "sunrise",
+        "date": "2026-12-23",
+        "observed_at": null,
+        "calculated_light_at": null,
+        "title": "shared",
+        "bible_verse": "",
+        "reflection": "",
+        "original_looking_ahead_note": "",
+        "location_name": "",
+        "latitude": "41.123456",
+        "longitude": "-87.123456",
+        "visibility_mode": "custom",
+        "photos": [],
+        "access_list": [
+          {
+            "user_id": 1,
+            "access_level": "edit"
+          },
+          {
+            "user_id": 2,
+            "access_level": "view"
+          },
+          {
+            "user_id": 3,
+            "access_level": "comment"
+          },
+          {
+            "user_id": 4,
+            "access_level": "edit"
+          }
+        ],
+        "my_access": "view",
+        "tagged_people": [],
+        "comments_count": 0,
+        "reactions_count": 0,
+        "created_at": "2026-12-23T19:50:36.832042-06:00",
+        "updated_at": "2026-12-23T19:50:36.832049-06:00"
+      },
+      "headers": {
+        "Allow": "GET, PUT, PATCH, DELETE, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/2/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "WRITE-VIEW-DENIED",
+      "status": 403,
+      "content_type": "application/json",
+      "body": {
+        "detail": "You do not have permission to perform this action."
+      },
+      "headers": {
+        "Allow": "GET, PUT, PATCH, DELETE, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "PATCH",
+        "path": "/api/moments/2/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "COMMENT-VIEW-DENIED",
+      "status": 403,
+      "content_type": "application/json",
+      "body": {
+        "detail": "You do not have permission to perform this action."
+      },
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/2/comments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "COMMENT-CREATE",
+      "status": 201,
+      "content_type": "application/json",
+      "body": {
+        "id": 1,
+        "moment": 2,
+        "author": 3,
+        "author_username": "commenter",
+        "text": "hello",
+        "created_at": "2026-12-23T19:50:36.909217-06:00",
+        "updated_at": "2026-12-23T19:50:36.909229-06:00"
+      },
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/2/comments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "NESTED-MISMATCH",
+      "status": 404,
+      "content_type": "application/json",
+      "body": {
+        "detail": "No Comment matches the given query."
+      },
+      "headers": {
+        "Allow": "GET, PUT, PATCH, DELETE, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/1/comments/1/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "NESTED-HIDDEN-COMMENTS",
+      "status": 200,
+      "content_type": "application/json",
+      "body": [],
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/1/comments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "NESTED-MISSING-COMMENTS",
+      "status": 200,
+      "content_type": "application/json",
+      "body": [],
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/999999/comments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "NESTED-HIDDEN-PHOTOS",
+      "status": 403,
+      "content_type": "application/json",
+      "body": {
+        "detail": "You do not have permission to perform this action."
+      },
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/1/photos/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "REACTION-CREATE",
+      "status": 201,
+      "content_type": "application/json",
+      "body": {
+        "id": 1,
+        "moment": 2,
+        "user": 3,
+        "user_username": "commenter",
+        "type": "heart",
+        "created_at": "2026-12-23T19:50:36.919648-06:00"
+      },
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/2/reactions/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "REACTION-DUPLICATE",
+      "status": 400,
+      "content_type": "application/json",
+      "body": {
+        "type": [
+          "You already have a reaction of this type on this moment."
+        ]
+      },
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/2/reactions/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "METHOD-DENIED",
+      "status": 405,
+      "content_type": "application/json",
+      "body": {
+        "detail": "Method \"PUT\" not allowed."
+      },
+      "headers": {
+        "Allow": "GET, DELETE, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "PUT",
+        "path": "/api/moments/2/reactions/1/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "FORMAT-SUFFIX",
+      "status": 200,
+      "content_type": "application/json",
+      "body": [
+        {
+          "id": 2,
+          "author": 1,
+          "author_username": "author",
+          "author_person_id": null,
+          "author_avatar": null,
+          "moment_type": "past",
+          "countdown_phrase": null,
+          "kind": "sunrise",
+          "date": "2026-12-23",
+          "observed_at": null,
+          "calculated_light_at": null,
+          "title": "shared",
+          "bible_verse": "",
+          "reflection": "",
+          "original_looking_ahead_note": "",
+          "location_name": "",
+          "latitude": "41.123456",
+          "longitude": "-87.123456",
+          "visibility_mode": "custom",
+          "photos": [],
+          "access_list": [
+            {
+              "user_id": 1,
+              "access_level": "edit"
+            },
+            {
+              "user_id": 2,
+              "access_level": "view"
+            },
+            {
+              "user_id": 3,
+              "access_level": "comment"
+            },
+            {
+              "user_id": 4,
+              "access_level": "edit"
+            }
+          ],
+          "my_access": "view",
+          "tagged_people": [],
+          "comments_count": 1,
+          "reactions_count": 1,
+          "created_at": "2026-12-23T19:50:36.832042-06:00",
+          "updated_at": "2026-12-23T19:50:36.832049-06:00"
+        }
+      ],
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments.json",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "SLASH-REDIRECT",
+      "status": 301,
+      "content_type": "text/html; charset=utf-8",
+      "body": null,
+      "headers": {
+        "Location": "/api/moments/"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "EMPTY-PHOTO",
+      "status": 400,
+      "content_type": "application/json",
+      "body": {
+        "image": [
+          "No file was submitted."
+        ]
+      },
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/2/photos/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "EMPTY-MOMENT",
+      "status": 400,
+      "content_type": "application/json",
+      "body": {
+        "kind": [
+          "This field is required."
+        ],
+        "date": [
+          "This field is required."
+        ]
+      },
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "MALFORMED-JSON",
+      "status": 400,
+      "content_type": "application/json",
+      "body": {
+        "detail": "JSON parse error - Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      },
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "BODY-UNSUPPORTED",
+      "status": 415,
+      "content_type": "application/json",
+      "body": {
+        "detail": "Unsupported media type \"text/plain\" in request."
+      },
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "HEAD-FEED",
+      "status": 200,
+      "content_type": "application/json",
+      "body": null,
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "HEAD",
+        "path": "/api/moments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "OPTIONS-FEED",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "name": "Moment List",
+        "description": "",
+        "renders": [
+          "application/json",
+          "text/html"
+        ],
+        "parses": [
+          "application/json",
+          "application/x-www-form-urlencoded",
+          "multipart/form-data"
+        ],
+        "actions": {
+          "POST": {
+            "id": {
+              "type": "integer",
+              "required": false,
+              "read_only": true,
+              "label": "ID"
+            },
+            "author": {
+              "type": "field",
+              "required": false,
+              "read_only": true,
+              "label": "Author"
+            },
+            "author_username": {
+              "type": "string",
+              "required": false,
+              "read_only": true,
+              "label": "Author username"
+            },
+            "author_person_id": {
+              "type": "field",
+              "required": false,
+              "read_only": true,
+              "label": "Author person id"
+            },
+            "author_avatar": {
+              "type": "field",
+              "required": false,
+              "read_only": true,
+              "label": "Author avatar"
+            },
+            "moment_type": {
+              "type": "choice",
+              "required": false,
+              "read_only": false,
+              "label": "Moment type",
+              "choices": [
+                {
+                  "value": "past",
+                  "display_name": "Past"
+                },
+                {
+                  "value": "looking_ahead",
+                  "display_name": "Looking ahead"
+                }
+              ]
+            },
+            "countdown_phrase": {
+              "type": "field",
+              "required": false,
+              "read_only": true,
+              "label": "Countdown phrase"
+            },
+            "kind": {
+              "type": "choice",
+              "required": true,
+              "read_only": false,
+              "label": "Kind",
+              "choices": [
+                {
+                  "value": "sunrise",
+                  "display_name": "Sunrise"
+                },
+                {
+                  "value": "sunset",
+                  "display_name": "Sunset"
+                },
+                {
+                  "value": "other",
+                  "display_name": "Other"
+                }
+              ]
+            },
+            "date": {
+              "type": "date",
+              "required": true,
+              "read_only": false,
+              "label": "Date"
+            },
+            "observed_at": {
+              "type": "datetime",
+              "required": false,
+              "read_only": false,
+              "label": "Observed at"
+            },
+            "calculated_light_at": {
+              "type": "datetime",
+              "required": false,
+              "read_only": true,
+              "label": "Calculated light at",
+              "help_text": "Approximate local sunrise or sunset for this date and coordinates, when computable."
+            },
+            "title": {
+              "type": "string",
+              "required": false,
+              "read_only": false,
+              "label": "Title",
+              "max_length": 140
+            },
+            "bible_verse": {
+              "type": "string",
+              "required": false,
+              "read_only": false,
+              "label": "Bible verse",
+              "help_text": "Optional Bible verse line (e.g. reference and text).",
+              "max_length": 300
+            },
+            "reflection": {
+              "type": "string",
+              "required": false,
+              "read_only": false,
+              "label": "Reflection"
+            },
+            "original_looking_ahead_note": {
+              "type": "string",
+              "required": false,
+              "read_only": true,
+              "label": "Original looking ahead note",
+              "help_text": "Preserved note from before this entry became a past moment."
+            },
+            "location_name": {
+              "type": "string",
+              "required": false,
+              "read_only": false,
+              "label": "Location name",
+              "max_length": 200
+            },
+            "latitude": {
+              "type": "decimal",
+              "required": false,
+              "read_only": false,
+              "label": "Latitude",
+              "max_digits": 9,
+              "decimal_places": 6
+            },
+            "longitude": {
+              "type": "decimal",
+              "required": false,
+              "read_only": false,
+              "label": "Longitude",
+              "max_digits": 9,
+              "decimal_places": 6
+            },
+            "visibility_mode": {
+              "type": "choice",
+              "required": false,
+              "read_only": false,
+              "label": "Visibility mode",
+              "choices": [
+                {
+                  "value": "private",
+                  "display_name": "Private"
+                },
+                {
+                  "value": "tagged",
+                  "display_name": "Tagged People"
+                },
+                {
+                  "value": "custom",
+                  "display_name": "Custom"
+                },
+                {
+                  "value": "friends",
+                  "display_name": "Friends"
+                }
+              ]
+            },
+            "photos": {
+              "type": "field",
+              "required": false,
+              "read_only": true,
+              "label": "Photos",
+              "child": {
+                "type": "nested object",
+                "required": false,
+                "read_only": true,
+                "children": {
+                  "id": {
+                    "type": "integer",
+                    "required": false,
+                    "read_only": true,
+                    "label": "ID"
+                  },
+                  "image": {
+                    "type": "image upload",
+                    "required": true,
+                    "read_only": false,
+                    "label": "Image",
+                    "max_length": 100
+                  },
+                  "thumbnail": {
+                    "type": "image upload",
+                    "required": false,
+                    "read_only": true,
+                    "label": "Thumbnail"
+                  },
+                  "caption": {
+                    "type": "string",
+                    "required": false,
+                    "read_only": false,
+                    "label": "Caption",
+                    "max_length": 240
+                  },
+                  "sort_order": {
+                    "type": "integer",
+                    "required": false,
+                    "read_only": false,
+                    "label": "Sort order",
+                    "min_value": 0,
+                    "max_value": 9223372036854775807
+                  },
+                  "created_at": {
+                    "type": "datetime",
+                    "required": false,
+                    "read_only": true,
+                    "label": "Created at"
+                  }
+                }
+              }
+            },
+            "access_list": {
+              "type": "field",
+              "required": false,
+              "read_only": true,
+              "label": "Access list"
+            },
+            "my_access": {
+              "type": "field",
+              "required": false,
+              "read_only": true,
+              "label": "My access"
+            },
+            "tagged_people": {
+              "type": "field",
+              "required": false,
+              "read_only": true,
+              "label": "Tagged people"
+            },
+            "comments_count": {
+              "type": "field",
+              "required": false,
+              "read_only": true,
+              "label": "Comments count"
+            },
+            "reactions_count": {
+              "type": "field",
+              "required": false,
+              "read_only": true,
+              "label": "Reactions count"
+            },
+            "people": {
+              "type": "field",
+              "required": false,
+              "read_only": false,
+              "label": "People",
+              "child": {
+                "type": "nested object",
+                "required": false,
+                "read_only": false,
+                "children": {
+                  "person_id": {
+                    "type": "integer",
+                    "required": true,
+                    "read_only": false,
+                    "label": "Person id"
+                  },
+                  "role": {
+                    "type": "choice",
+                    "required": false,
+                    "read_only": false,
+                    "label": "Role",
+                    "choices": [
+                      {
+                        "value": "present",
+                        "display_name": "Present"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "access": {
+              "type": "field",
+              "required": false,
+              "read_only": false,
+              "label": "Access",
+              "child": {
+                "type": "nested object",
+                "required": false,
+                "read_only": false,
+                "children": {
+                  "user_id": {
+                    "type": "integer",
+                    "required": true,
+                    "read_only": false,
+                    "label": "User id"
+                  },
+                  "access_level": {
+                    "type": "choice",
+                    "required": false,
+                    "read_only": false,
+                    "label": "Access level",
+                    "choices": [
+                      {
+                        "value": "view",
+                        "display_name": "View"
+                      },
+                      {
+                        "value": "comment",
+                        "display_name": "Comment"
+                      },
+                      {
+                        "value": "edit",
+                        "display_name": "Edit"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "created_at": {
+              "type": "datetime",
+              "required": false,
+              "read_only": true,
+              "label": "Created at"
+            },
+            "updated_at": {
+              "type": "datetime",
+              "required": false,
+              "read_only": true,
+              "label": "Updated at"
+            }
+          }
+        }
+      },
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/moments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "BROWSER-CSRF-DENIED",
+      "status": 403,
+      "content_type": "text/html; charset=utf-8",
+      "body": {
+        "body_format": "html"
+      },
+      "headers": {},
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "BROWSER-CSRF",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "detail": "ok"
+      },
+      "headers": {},
+      "cookie_attributes": {
+        "csrftoken": {
+          "secure": true,
+          "httponly": "",
+          "samesite": "Lax",
+          "path": "/"
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/csrf/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "BROWSER-LOGIN",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "id": 1,
+        "username": "author",
+        "email": "author@example.invalid",
+        "groups": []
+      },
+      "headers": {},
+      "cookie_attributes": {
+        "csrftoken": {
+          "secure": true,
+          "httponly": "",
+          "samesite": "Lax",
+          "path": "/"
+        },
+        "sessionid": {
+          "secure": true,
+          "httponly": true,
+          "samesite": "Lax",
+          "path": "/"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "AUTH-SESSION-PRECEDENCE",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "id": 1,
+        "username": "author",
+        "email": "author@example.invalid",
+        "groups": []
+      },
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "AUTH-LOGIN-BAD",
+      "status": 400,
+      "content_type": "application/json",
+      "body": {
+        "detail": "Invalid credentials."
+      },
+      "headers": {
+        "Allow": "OPTIONS, POST"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/token/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "TOKEN-REUSE",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "token": "<synthetic-token-redacted>",
+        "id": 1,
+        "username": "author",
+        "email": "author@example.invalid",
+        "groups": []
+      },
+      "headers": {
+        "Allow": "OPTIONS, POST"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/token/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "AUTH-ALLOWANY-SESSION-CSRF",
+      "status": 403,
+      "content_type": "application/json",
+      "body": {
+        "detail": "CSRF Failed: Referer checking failed - no Referer."
+      },
+      "headers": {
+        "Allow": "OPTIONS, POST"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/token/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "AUTH-BASIC-GLOBAL",
+      "status": 200,
+      "content_type": "application/json",
+      "body": [
+        {
+          "id": 2,
+          "author": 1,
+          "author_username": "author",
+          "author_person_id": null,
+          "author_avatar": null,
+          "moment_type": "past",
+          "countdown_phrase": null,
+          "kind": "sunrise",
+          "date": "2026-12-23",
+          "observed_at": null,
+          "calculated_light_at": null,
+          "title": "shared",
+          "bible_verse": "",
+          "reflection": "",
+          "original_looking_ahead_note": "",
+          "location_name": "",
+          "latitude": "41.123456",
+          "longitude": "-87.123456",
+          "visibility_mode": "custom",
+          "photos": [],
+          "access_list": [
+            {
+              "user_id": 1,
+              "access_level": "edit"
+            },
+            {
+              "user_id": 2,
+              "access_level": "view"
+            },
+            {
+              "user_id": 3,
+              "access_level": "comment"
+            },
+            {
+              "user_id": 4,
+              "access_level": "edit"
+            }
+          ],
+          "my_access": "edit",
+          "tagged_people": [],
+          "comments_count": 1,
+          "reactions_count": 1,
+          "created_at": "2026-12-23T19:50:36.832042-06:00",
+          "updated_at": "2026-12-23T19:50:36.832049-06:00"
+        },
+        {
+          "id": 1,
+          "author": 1,
+          "author_username": "author",
+          "author_person_id": null,
+          "author_avatar": null,
+          "moment_type": "past",
+          "countdown_phrase": null,
+          "kind": "other",
+          "date": "2026-12-23",
+          "observed_at": null,
+          "calculated_light_at": null,
+          "title": "private",
+          "bible_verse": "",
+          "reflection": "",
+          "original_looking_ahead_note": "",
+          "location_name": "",
+          "latitude": null,
+          "longitude": null,
+          "visibility_mode": "private",
+          "photos": [],
+          "access_list": [
+            {
+              "user_id": 1,
+              "access_level": "edit"
+            }
+          ],
+          "my_access": "edit",
+          "tagged_people": [],
+          "comments_count": 0,
+          "reactions_count": 0,
+          "created_at": "2026-12-23T19:50:36.830626-06:00",
+          "updated_at": "2026-12-23T19:50:36.830634-06:00"
+        }
+      ],
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "AUTH-BASIC-ME",
+      "status": 403,
+      "content_type": "application/json",
+      "body": {
+        "detail": "Authentication credentials were not provided."
+      },
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "READONLY-IGNORED",
+      "status": 201,
+      "content_type": "application/json",
+      "body": {
+        "id": 3,
+        "author": 1,
+        "author_username": "author",
+        "author_person_id": null,
+        "author_avatar": null,
+        "moment_type": "past",
+        "countdown_phrase": null,
+        "kind": "other",
+        "date": "2026-12-23",
+        "observed_at": null,
+        "calculated_light_at": null,
+        "title": "",
+        "bible_verse": "",
+        "reflection": "",
+        "original_looking_ahead_note": "",
+        "location_name": "",
+        "latitude": null,
+        "longitude": null,
+        "visibility_mode": "private",
+        "photos": [],
+        "access_list": [
+          {
+            "user_id": 1,
+            "access_level": "edit"
+          }
+        ],
+        "my_access": "edit",
+        "tagged_people": [],
+        "comments_count": 0,
+        "reactions_count": 0,
+        "created_at": "2026-12-23T19:50:37.591579-06:00",
+        "updated_at": "2026-12-23T19:50:37.591590-06:00"
+      },
+      "headers": {
+        "Allow": "GET, POST, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "DEFECT-CUSTOM-PATCH",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "id": 2,
+        "author": 1,
+        "author_username": "author",
+        "author_person_id": null,
+        "author_avatar": null,
+        "moment_type": "past",
+        "countdown_phrase": null,
+        "kind": "sunrise",
+        "date": "2026-12-23",
+        "observed_at": null,
+        "calculated_light_at": null,
+        "title": "shared",
+        "bible_verse": "",
+        "reflection": "",
+        "original_looking_ahead_note": "",
+        "location_name": "",
+        "latitude": "41.123456",
+        "longitude": "-87.123456",
+        "visibility_mode": "custom",
+        "photos": [],
+        "access_list": [
+          {
+            "user_id": 1,
+            "access_level": "edit"
+          }
+        ],
+        "my_access": "edit",
+        "tagged_people": [
+          {
+            "id": 1,
+            "name": "Unlinked",
+            "linked_user": null,
+            "role": "present"
+          }
+        ],
+        "comments_count": 1,
+        "reactions_count": 1,
+        "created_at": "2026-12-23T19:50:36.832042-06:00",
+        "updated_at": "2026-12-23T19:50:37.600111-06:00"
+      },
+      "headers": {
+        "Allow": "GET, PUT, PATCH, DELETE, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "PATCH",
+        "path": "/api/moments/2/",
+        "query": ""
+      },
+      "access_existed_before": true,
+      "access_exists_after": false
+    },
+    {
+      "case_id": "DEFECT-CLAIM-IDENTITY",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "person_id": 1,
+        "username": "outsider",
+        "email": "outsider@example.invalid",
+        "linked_user": 5,
+        "display_name": "Unlinked",
+        "bio": "",
+        "avatar": null,
+        "moments_authored": 0,
+        "moments_shared_with_me": 1,
+        "created_at": "2026-12-23T19:50:37.596249-06:00"
+      },
+      "headers": {
+        "Allow": "GET, PATCH, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "PATCH",
+        "path": "/api/profile/me/",
+        "query": ""
+      },
+      "gained_tagged_access": true
+    },
+    {
+      "case_id": "DEFECT-CLAIM-ATOMICITY",
+      "status": 400,
+      "content_type": "application/json",
+      "body": {
+        "display_name": [
+          "This field may not be blank."
+        ]
+      },
+      "headers": {
+        "Allow": "GET, PATCH, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "PATCH",
+        "path": "/api/profile/me/",
+        "query": ""
+      },
+      "linked_despite_error": true
+    },
+    {
+      "case_id": "DEFECT-AUTHOR-ACCESS-ROW",
+      "status": 404,
+      "content_type": "application/json",
+      "body": {
+        "detail": "No Moment matches the given query."
+      },
+      "headers": {
+        "Allow": "GET, PUT, PATCH, DELETE, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/moments/5/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "DEFECT-PERSON-DELETE-ACCESS",
+      "status": 204,
+      "content_type": null,
+      "body": null,
+      "headers": {
+        "Allow": "GET, PUT, PATCH, DELETE, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "DELETE",
+        "path": "/api/people/3/",
+        "query": ""
+      },
+      "tag_deleted": true,
+      "derived_access_retained": true
+    },
+    {
+      "case_id": "DEFECT-NOTIFICATION-VISIBILITY",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "results": [
+          {
+            "id": 3,
+            "type": "friend_posted",
+            "user": 2,
+            "actor": 1,
+            "actor_username": "author",
+            "actor_avatar": null,
+            "moment": 1,
+            "comment": null,
+            "friendship": null,
+            "read_at": null,
+            "created_at": "2026-12-23T19:50:37.646973-06:00"
+          }
+        ],
+        "unread_count": 1
+      },
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/",
+        "query": ""
+      },
+      "notified_about_hidden_moment": true,
+      "can_read_referenced_moment": false
+    },
+    {
+      "case_id": "DEFECT-LOGIN-NONOBJECT",
+      "status": 500,
+      "content_type": "text/html; charset=utf-8",
+      "body": {
+        "body_format": "html"
+      },
+      "headers": {},
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "DEFECT-DUPLICATE-TAGS",
+      "status": 500,
+      "content_type": "text/html; charset=utf-8",
+      "body": {
+        "body_format": "html"
+      },
+      "headers": {},
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/moments/",
+        "query": ""
+      },
+      "moment_count_unchanged": true
+    },
+    {
+      "case_id": "NOTIFICATION-LIST",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "results": [
+          {
+            "id": 2,
+            "type": "moment_reacted",
+            "user": 1,
+            "actor": 3,
+            "actor_username": "commenter",
+            "actor_avatar": null,
+            "moment": 2,
+            "comment": null,
+            "friendship": null,
+            "read_at": null,
+            "created_at": "2026-12-23T19:50:36.919831-06:00"
+          },
+          {
+            "id": 1,
+            "type": "moment_commented",
+            "user": 1,
+            "actor": 3,
+            "actor_username": "commenter",
+            "actor_avatar": null,
+            "moment": 2,
+            "comment": 1,
+            "friendship": null,
+            "read_at": null,
+            "created_at": "2026-12-23T19:50:36.909519-06:00"
+          }
+        ],
+        "unread_count": 2
+      },
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "NOTIFICATION-READALL",
+      "status": 204,
+      "content_type": null,
+      "body": null,
+      "headers": {
+        "Allow": "POST, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/read-all/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "PROFILE-UNLINKED",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "person_id": null,
+        "username": "viewer",
+        "email": "viewer@example.invalid",
+        "linked_user": 2,
+        "display_name": "viewer",
+        "bio": "",
+        "avatar": null,
+        "moments_authored": 0,
+        "moments_shared_with_me": 1,
+        "created_at": null
+      },
+      "headers": {
+        "Allow": "GET, PATCH, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/profile/me/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "SHARING-USERS",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "users": [
+          {
+            "id": 1,
+            "username": "author",
+            "avatar": null,
+            "person_id": null
+          },
+          {
+            "id": 3,
+            "username": "commenter",
+            "avatar": null,
+            "person_id": null
+          },
+          {
+            "id": 4,
+            "username": "editor",
+            "avatar": null,
+            "person_id": null
+          },
+          {
+            "id": 6,
+            "username": "failed-profile",
+            "avatar": null,
+            "person_id": 2
+          },
+          {
+            "id": 5,
+            "username": "outsider",
+            "avatar": null,
+            "person_id": 1
+          },
+          {
+            "id": 2,
+            "username": "viewer",
+            "avatar": null,
+            "person_id": null
+          }
+        ]
+      },
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/users/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "API-ROOT",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "moments": "https://testserver/api/moments/",
+        "people": "https://testserver/api/people/"
+      },
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "TOKEN-REVOKE",
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "detail": "ok"
+      },
+      "headers": {
+        "Allow": "OPTIONS, POST"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/token/revoke/",
+        "query": ""
+      }
+    },
+    {
+      "case_id": "TOKEN-REVOKED",
+      "status": 403,
+      "content_type": "application/json",
+      "body": {
+        "detail": "Invalid token."
+      },
+      "headers": {
+        "Allow": "GET, HEAD, OPTIONS"
+      },
+      "cookie_attributes": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me/",
+        "query": ""
+      }
+    }
+  ]
+}

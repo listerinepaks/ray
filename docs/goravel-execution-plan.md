@@ -1,6 +1,6 @@
 # Goravel migration: bounded execution increments
 
-Status: EX-001 source inventory approved for commit; EX-002 authorized.
+Status: EX-002 approved for commit; EX-003 authorized.
 No later increment is authorized; Ray runtime implementation has not started.
 
 The [40-task backlog](goravel-migration-plan.md) is authoritative for scope,
