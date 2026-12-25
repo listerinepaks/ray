@@ -27,8 +27,8 @@ ownership are in the catalog. This register grants no additional authority.
 | PSR-003 / High | `DEFECT-CLAIM-ATOMICITY`: failed validation persisted a claim; deployed containment blocks claims and validates new profiles before saving | Assess historical failed claims; corrective writes require a reviewed repair plan | Atomic service operation; C2 |
 | PSR-004 / High | `DEFECT-NOTIFICATION-VISIBILITY`: recipient gets a reference to an inaccessible private moment; synthetic push mocked | Determine actual notification payload content, persisted rows, delivery configuration and recipients; no real delivery was demonstrated locally | Check recipient visibility; D5/N1 |
 | PSR-005 / High | `ADMIN-VIEW-ONLY-PROFILE-ACTION`: staff with only `auth.view_user` can POST the profile-creation action; locally reproduced | Determine whether such staff exist and can reach admin, and whether the action was used | Explicit action-level permission and shared domain services; A1/A2 |
-| PSR-006 / High | `ADMIN-TOKEN-LIST-CREDENTIAL`: full token keys visible in the admin list; locally reproduced | Identify who could view lists/details, screenshots or exports. Assess credential access beyond intended operators | Redact credentials, use safe references and explicit token permissions; A2 |
-| PSR-007 / High | `ADMIN-TOKEN-REVOCATION`: deleting a token succeeds but retains its raw key in LogEntry.object_repr; locally reproduced | Assess historical log readers, exports/backups and whether exposed keys are still usable elsewhere. Plan scoped rotation/revocation if warranted; do not erase evidence or rotate without authority | Safe deletion attribution and redacted historical projection; A2/A3 |
+| PSR-006 / High | `ADMIN-TOKEN-LIST-CREDENTIAL`: token keys were visible in admin; read-only inventory containment deployed at `caad49f` | Complete authenticated admin verification; assess historical screenshots, exports and access | Redact credentials, use safe references and explicit token permissions; A2 |
+| PSR-007 / High | `ADMIN-TOKEN-REVOCATION`: deletion recorded raw keys; admin token deletion disabled and identifiable history hidden at `caad49f` | Verify authenticated views; assess historical readers, entries missing content type and backups; preserve evidence | Safe deletion attribution and redacted historical projection; A2/A3 |
 | PSR-008 / High | `DEFECT-CUSTOM-PATCH`: editing tags while omitting custom access drops explicit grants; locally reproduced | Assess unintended sharing changes and user impact; no production state examined | Separate omitted/replacement semantics; D6/C1 |
 | PSR-009 / Medium | `ADMIN-PROFILE-ACTION-ATTRIBUTION`: successful profile creation emits no admin LogEntry; locally reproduced | Establish alternative evidence for historical action attribution and review who could execute it | Atomic administrative attribution; A3 |
 | PSR-010 / High, conditional | Inherited UserAdmin exposes privileged flags/groups/direct permissions without Ray-specific field policy; source inspected, no production privilege escalation attempted | Review actual staff permissions, editable fields and group composition; distinguish intended privileged administrators from restricted operators | D2/D7 explicit privilege boundaries, last-privileged-account protection; A1/A2 |
@@ -693,3 +693,17 @@ and push delivery mocked. The new tests cover token list and detail access,
 single and bulk user-deletion confirmations, and retention without display of
 synthetic historical token log entries. No token-admin change has been deployed;
 admin token creation and revocation becoming unavailable is a review decision.
+
+### Token administration containment deployment
+
+The operator approved the operational tradeoff and deployment. Security commit
+`caad49f` was fast-forwarded from `c43abc0`, then Ray was gracefully reloaded.
+No migration, token rotation, revocation, or historical-log cleanup was run.
+A read-only fingerprint of the token records matched before and after the
+deployment. Ray remained active, its root returned 200, the unauthenticated
+admin endpoint redirected to login, and the recent Ray journal had no priority
+errors. Authenticated admin and mobile verification remains pending; the 24
+isolated tests cover the synthetic admin behavior and token-record preservation.
+Historical entries without content types, retained rows and backups remain
+separate exposure questions; no claim is made that historical secrets were
+removed.
