@@ -222,7 +222,9 @@ than deferring all testing until the end.
   for model mappings, legacy/fresh baselines, deletion semantics and final
   configuration review under EX-010–014; no production journal change selected.
   EX-010 adds verified [identity storage mappings](migration/identity-storage.md)
-  without changing the database; EX-011–014 and complete G2 acceptance remain open.
+  without changing the database. EX-011 adds verified [raw moment/relationship
+  mappings](migration/moment-storage.md), including the unresolved grant-provenance
+  finding; EX-012–014 and complete G2 acceptance remain open.
   Depends on G1, P1. **Classification:** Migration required.
 - [ ] **G3 — Prove native authentication plus the read-only feed.** Accept
   existing-style DRF tokens and implement moment listing/detail with nested

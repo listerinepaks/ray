@@ -1,0 +1,137 @@
+{
+  "increment": "EX-011",
+  "date": "2026-12-25",
+  "ex010_commit": "a980055",
+  "scope": "Explicit raw moment/relationship storage; no authorization, reconciliation or schema mutation",
+  "environment": {
+    "go": "1.27.5",
+    "os": "darwin",
+    "arch": "arm64"
+  },
+  "verification": {
+    "native": {
+      "command": "CGO_ENABLED=0 go test -mod=readonly ./... -count=1 -v",
+      "exit_code": 0,
+      "named_tests": [
+        "TestProcessBootHealthAndSIGTERM",
+        "TestHealthReadiness",
+        "TestRequestLoggingExcludesCredentialsAndPanicValues",
+        "TestCancelledRequestIsNotLoggedAsSuccessful",
+        "TestLegacyIdentityMapping",
+        "TestCredentialStorageAndRedaction",
+        "TestMomentScalarStorage",
+        "TestMomentRelationshipMapping",
+        "TestDatabaseIsolation",
+        "TestGracefulShutdownDrainsInFlight",
+        "TestShutdownDeadlineIsAnError",
+        "TestSQLiteConfiguration",
+        "TestConfigurationRejectsUnsafeInputs",
+        "TestEnvironmentPrecedenceAndSafeErrors",
+        "TestSQLiteConnectionIntegrity",
+        "TestSQLiteTransactions"
+      ],
+      "log_sha256": "e63ea65bf7877005afb3978639044e049c64041d63df7660612dfdc9e4645d27"
+    },
+    "race": {
+      "command": "CGO_ENABLED=1 go test -race -mod=readonly ./... -count=1 -v",
+      "exit_code": 0,
+      "named_tests": [
+        "TestProcessBootHealthAndSIGTERM",
+        "TestHealthReadiness",
+        "TestRequestLoggingExcludesCredentialsAndPanicValues",
+        "TestCancelledRequestIsNotLoggedAsSuccessful",
+        "TestLegacyIdentityMapping",
+        "TestCredentialStorageAndRedaction",
+        "TestMomentScalarStorage",
+        "TestMomentRelationshipMapping",
+        "TestDatabaseIsolation",
+        "TestGracefulShutdownDrainsInFlight",
+        "TestShutdownDeadlineIsAnError",
+        "TestSQLiteConfiguration",
+        "TestConfigurationRejectsUnsafeInputs",
+        "TestEnvironmentPrecedenceAndSafeErrors",
+        "TestSQLiteConnectionIntegrity",
+        "TestSQLiteTransactions"
+      ],
+      "log_sha256": "15aed706bb4ee045af5b20887f92ebded21e4ef480de433cd3a59878af971c2b"
+    },
+    "go_vet": "PASS",
+    "canonical_fixture_check": "PASS; baseline bundles also checked by test cleanup",
+    "final_targeted": {
+      "command": "CGO_ENABLED=0 go test -mod=readonly ./app/moments -run '^TestMomentRelationshipMapping$' -count=1 -v",
+      "exit_code": 0,
+      "note": "After final test-only nullable-person extension",
+      "log_sha256": "b122c9414bcf6840ca2658e3e068a5e53ceb6a7d94dc82f45f68afb0474c56b3"
+    },
+    "final_targeted_race": {
+      "command": "CGO_ENABLED=1 go test -race -mod=readonly ./app/moments -run '^TestMomentRelationshipMapping$' -count=1 -v",
+      "exit_code": 0,
+      "note": "After final test-only nullable-person extension",
+      "log_sha256": "00cbdb157c53261a38aa400e73cbe8b50b7c4d6c1e74fdff0f173c055cfba70b"
+    },
+    "linux_cross_builds": [
+      {
+        "command": "CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -mod=readonly ./...",
+        "exit_code": 0,
+        "runtime_executed": false
+      },
+      {
+        "command": "CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -mod=readonly ./...",
+        "exit_code": 0,
+        "runtime_executed": false
+      }
+    ]
+  },
+  "storage_checks": [
+    "Eight tables explicitly mapped without automatic timestamps/soft deletion/associations",
+    "Calendar dates, six-place decimals, nullable datetimes and FK values preserved",
+    "Known and unexpected visibility/access labels retained as strings",
+    "Exactly one traced SQLite statement for each explicitly tested storage read; no eager loading",
+    "Known defect states represented without repair or authorization decisions",
+    "Private test DB byte-identical before ORM boot and after all reads/close"
+  ],
+  "provenance_finding": {
+    "id": "PROV-001",
+    "legacy_origin_column": false,
+    "stored_type": "models.StoredMomentAccess",
+    "inference": "none; grant origin unknown from stored rows",
+    "reason": "One materialized table contains custom/author/tag/friend rows; granted_by and current visibility are not reliable proof of origin",
+    "follow_up_owners": [
+      "C1",
+      "C2",
+      "A4"
+    ],
+    "status": "recorded; no schema change or provenance policy implemented"
+  },
+  "defect_fixture_states": [
+    "DEFECT-CUSTOM-PATCH",
+    "DEFECT-PERSON-DELETE-ACCESS",
+    "DEFECT-CLAIM-IDENTITY",
+    "DEFECT-CLAIM-ATOMICITY",
+    "DEFECT-AUTHOR-ACCESS-ROW"
+  ],
+  "target_regression_status": "Original catalog unchanged; future authorization/reconciliation target regressions not implemented or passed by these storage checks",
+  "source_sha256": {
+    "ray-go/app/models/moments.go": "cf842d0b00621c89f84bada39477bc3bbb5f47835ee600183c082b00232abd1e",
+    "ray-go/app/models/moment_values.go": "4791ca343c24a3e43fff428ac0e613393ad82184e1d9b47479c6140b7f5acfd4",
+    "ray-go/app/models/moment_values_test.go": "cca8d14eaa9d05bdbe3ef9994aac37548a805bbcb7bb2db0fc3ce5cf64f334e5",
+    "ray-go/app/moments/store.go": "f1cf6daf406257924253f0ca492ad97ce6b64e9666520728f60503850a987c0c",
+    "ray-go/app/moments/store_test.go": "772ee36fba71a75ce2581209fe14ca5a985d9d20ac9ce12375c18aebaf55066c"
+  },
+  "unchanged_sha256": {
+    "ray-go/go.mod": "02152bd2b07b30375770684ed1d8ecd97a350593cff93c66b0e6a117dffb126f",
+    "ray-go/go.sum": "6655121bf2fa6a5d849ca8d4ce50b1bffc833805b50c331ddaaeed1b26916d27",
+    "ray-go/config/framework.go": "ffcd3b339f3f6b08489606482f430a5e728c2475f0dfca694a02e76c1e79dc00",
+    "ray-go/app/runtime/database.go": "fa091d9159150433f77a286939c2d61271166e0d13f95d6942c279f4c770d319",
+    "docs/migration/api-contracts.json": "eec45ad98f54ef8c6e3719382dbce047efca191df80a1bf60b7e34002bb81572",
+    "docs/migration/api-contract-observations.json": "275816c5e2e4f22ca9ba9c95f8a70e41e384547478b73100e6b31c5018e90f3b",
+    "docs/migration/ex008-idle-empty.json": "25c19f0e1f21a98d1bfe4067fd8ce4f59a1a8fb3b83faa4bbe120360cdae49a0",
+    "docs/migration/ex008-idle-sqlite.json": "a9c7ccb6109726e0650fac055e68db324ad5e053a5e525bbaf5184da5c3788a1"
+  },
+  "limits": [
+    "Stored row existence does not establish valid permissions or explicit-grant origin",
+    "No Django or production changes/access",
+    "No Linux execution, representative performance or memory measurement",
+    "SQLite proof defaults unchanged; EX-006/007 before EX-015 retained; G2/EX-014 open; D9 deferred"
+  ]
+}

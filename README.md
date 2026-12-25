@@ -16,7 +16,8 @@ EX-008's health-only [Goravel backend](ray-go/README.md) and
 [verification report](docs/migration/scaffold.md) are committed. EX-009's
 [canonical SQLite and health verification](docs/migration/sqlite-verification.md)
 is committed. EX-010's [legacy identity storage mapping](docs/migration/identity-storage.md)
-is ready for review; authentication is not enabled yet.
+is committed. EX-011’s [moment/relationship storage mappings](docs/migration/moment-storage.md)
+are ready for review; authentication and domain APIs are not enabled yet.
 Existing-system risks have a separate [production security review register](docs/production-security-review.md);
 production exposure remains unassessed. Ray domain functionality is not yet implemented.
 Use the companion [execution increments](docs/goravel-execution-plan.md) and

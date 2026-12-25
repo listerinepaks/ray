@@ -123,3 +123,12 @@ memory result or prediction follows from the smoke test. Thirty MiB idle remains
 a provisional goal; service accounting includes native allocations, connections,
 media and background work, not just Go heap. Tune GC and memory limits only after
 measurement. Preserve systemd/nginx; no additional persistent services selected.
+
+## EX-011 storage finding — PROV-001
+
+[Moment storage evidence](moment-storage.md#prov-001--grant-provenance-is-not-stored)
+records that explicit and derived access share one table without reliable origin
+metadata. Use raw `StoredMomentAccess` records without authorization or provenance
+inference. C1/C2/A4 own the eventual resolution under D4/D6/D7; EX-016 must account
+for invalid/stale rows. No schema or reconciliation design is selected here; the
+existing decisions and deferred D9 remain open.

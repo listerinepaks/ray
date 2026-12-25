@@ -81,8 +81,9 @@ later use atomic domain services; no such mutations are implemented here.
 | `app/http/controllers/` | Health HTTP response translation |
 | `app/http/middleware/` | Safe request metadata/logging and outer panic boundary |
 | `app/runtime/` | SQLite target guard and bounded HTTP lifecycle |
-| `app/models/` | Explicit legacy identity storage records and redacted credential value |
+| `app/models/` | Explicit legacy identity/moment records, calendar/decimal values and redacted credentials |
 | `app/identity/` | Read-only identity/group/permission/token persistence; no authentication/authorization policy |
+| `app/moments/` | Raw moment/relationship reads; no authorization or reconciliation |
 | `app/observability/` | JSON logging and safe framework-log channel |
 
 Identity storage is implemented and fixture-tested; it is not wired into HTTP
@@ -98,6 +99,11 @@ byte-identical database state after reads. Password hashes/native keys remain
 opaque stored values. Use explicit HTTP DTOs and never log `Credential.Reveal()`
 or its raw SQL driver value. Existing stored tokens are not yet authenticated by
 the app; that proof remains EX-015 behind the retained resource/schema gates.
+
+[EX-011 moment storage evidence](../docs/migration/moment-storage.md) covers eight
+additional tables and byte-identical read state. `StoredMomentAccess` is raw data,
+not a valid-permission or explicit-grant assertion: legacy storage has no reliable
+grant provenance. Authorization/reconciliation remain separate future increments.
 
 Seven explicit providers: log, validation, view, database, SQLite, route and Gin.
 Validation/view are Gin provider dependencies. Goravel also registers its base

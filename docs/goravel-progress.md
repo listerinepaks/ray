@@ -1,9 +1,9 @@
 # Goravel migration progress
 
-Status: EX-009 committed; EX-010 complete and ready for review, uncommitted.
+Status: EX-010 committed; EX-011 complete and ready for review, uncommitted.
 No later increment is authorized. Health-only backend exists; no Ray domain API.
 Quickmill remains the primary project; Ray can advance one authorized increment
-at a time. Last execution update: 2026-12-24.
+at a time. Last execution update: 2026-12-25.
 
 - Authoritative scope and decisions: [40-task backlog](goravel-migration-plan.md).
 - Session objectives, prerequisites, commands, and stopping points:
@@ -16,10 +16,12 @@ at a time. Last execution update: 2026-12-24.
   **EX-008** committed as `3caca7f`;
   **EX-009** committed as `02a0c50` (approved based on reported verification;
   single-connection throughput remains provisional pending representative load).
-- Current increment: **EX-010**, [identity storage report](migration/identity-storage.md)
-  and [test/source hashes](migration/ex010-evidence.json).
-- Next recommended increment, awaiting authorization: **EX-011 — moment and
-  access relationship mappings**, medium. EX-006 remains not started
+- **EX-010** committed as `a980055` following user approval of reported verification;
+  credential safety still needs endpoint/error/admin integration verification.
+- Current increment: **EX-011**, [moment storage report](migration/moment-storage.md)
+  and [test/source hashes](migration/ex011-evidence.json).
+- Next recommended increment, awaiting authorization: **EX-012 — notification and
+  device storage mappings**, small. EX-006 remains not started
   (eligible, unauthorized); EX-007 remains blocked on EX-006 and an isolated Linux
   host. **No gate was bypassed:** EX-008 required completed EX-004; EX-015 still
   requires EX-007 and EX-014, and EX-020 still requires the controlled baseline.
@@ -90,24 +92,26 @@ inherited journal/durability/cache settings remain provisional and unchanged.
 Real schema-read readiness replaces Ping; context cancellation may surface as
 BUSY during lock waits. G2/EX-014 remain open and resource gates are intact.
 
-EX-010 verification (2026-12-24): from `ray-go/`, `CGO_ENABLED=0 go test
--mod=readonly ./... -count=1 -v` and `CGO_ENABLED=1 go test -race -mod=readonly
-./... -count=1 -v` passed **14 named tests** plus subtests. `go vet ./...` and
-CGO-free Linux amd64/arm64 all-package builds passed. Same pinned SDK/caches as
-EX-008. Eight explicit identity table mappings and six read-only store operations
-preserve password/native-key bytes, nullable/fractional UTC times, flags, groups,
-join IDs and permission/content-type namespaces. Credential formatting/logging/
-serialization safeguards pass. Model metadata/read queries leave the private
-test database byte-identical; a pre-baseline last_login variant supplies non-NULL
-coverage without changing the canonical bundle. Canonical fixture cleanup and
-the original EX-005 bundle's pristine check pass.
+EX-010's [identity report](migration/identity-storage.md) retains its 14-test native/
+race, vet, Linux cross-build and byte-identical database evidence. It is now committed.
 
-No authentication/authorization policy, admin UI, mutation API, schema migration,
-dependency/SQLite setting change, Django source change, production access or
-memory tuning. Missing rows/cancelled reads/storage failure return safe outcomes.
-Original catalog/memory reports remain unchanged. No new vulnerability scan or
-Linux execution claim; D9 deferred and EX-006/007/014 gates intact.
-Suggested commit: `feat(ray): map legacy identity storage with credential redaction`.
+EX-011 verification (2026-12-25): eight explicit moment/relationship mappings and
+read methods, calendar/decimal adapters, nullable fields, nested ordering and
+known defect states pass deterministic fixture tests. Full native and race suites
+passed 16 named tests; after a final test-only nullable-person extension, the
+targeted mapping test passed again in both modes. Vet and CGO-free Linux amd64/
+arm64 all-package cross-builds passed. Traced reads each issue one statement; the
+private DB remains byte-identical after ORM boot/reads/shutdown. Fixture integrity
+checks pass. Exact commands/limits are in the linked report/evidence.
+
+PROV-001: the schema has no reliable explicit-versus-derived grant provenance.
+`StoredMomentAccess` preserves raw rows, including stale/missing/unknown states,
+without authorizing or repairing them. Future EX-016 and C1/C2/A4 must account for
+this; D4/D6/D7 remain unresolved. Catalog target regressions remain unimplemented.
+No domain HTTP/auth policy, mutation, schema/dependency/SQLite setting changes,
+Django changes, production access, new memory measurement or vulnerability scan.
+Linux execution/resource gates remain outstanding; D9 stays deferred.
+Suggested commit: `feat(ray): map moment and access relationship storage`.
 
 ## Increment record
 
@@ -123,7 +127,8 @@ keep this file concise. Never mark an unrun command as passing.
 | EX-005 | Committed / 2026-12-24 | [Fixtures](migration/fixtures.md); 89 mappings, 240-entry matrix; nine tests, generation/check/reset passed | `c7c9de8` | User approved reported results/prerequisites without independent inspection; EX-006/007 gates retained |
 | EX-008 | Committed / 2026-12-24 | [Scaffold](migration/scaffold.md); eight native/race tests, clean boot/build, static Linux builds, identical repeat amd64 binary, scan clear, preliminary native RSS | `3caca7f` | User approved reported results; Linux execution and comparable workload/memory evidence outstanding |
 | EX-009 | Committed / 2026-12-24 | [SQLite/health](migration/sqlite-verification.md); 12 native/race tests, canonical fixtures, FK/rollback/locking/WAL/probes, vet/static Linux builds | `02a0c50` | User approved reported results; pool throughput under representative load remains provisional |
-| EX-010 | Ready for review / 2026-12-24 | [Identity storage](migration/identity-storage.md); eight table mappings, safe credential values/store, byte-identical read state, 14 native/race tests, vet/Linux builds | Uncommitted; checkpoint reached | Next EX-011 medium; auth remains EX-015 behind EX-006/007/014; D9 deferred |
+| EX-010 | Committed / 2026-12-24 | [Identity storage](migration/identity-storage.md); eight table mappings, safe credential values/store, byte-identical read state, 14 native/race tests, vet/Linux builds | `a980055`; approved reported results | Credential redaction needs endpoint/error/admin verification; Linux runtime outstanding |
+| EX-011 | Ready for review / 2026-12-25 | [Moment storage](migration/moment-storage.md); eight mappings, one-query reads, byte-identical DB, 16 native/race tests, vet/Linux cross-builds | Uncommitted; checkpoint reached | Next EX-012 small; grant provenance unresolved; gates and D9 retained |
 
 Statuses: authorized, in progress, blocked, ready for review, committed. A
 verified increment may be ready for review without being committed. Record the

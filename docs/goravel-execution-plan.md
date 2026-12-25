@@ -1,6 +1,6 @@
 # Goravel migration: bounded execution increments
 
-Status: EX-009 committed; EX-010 ready for review. No later increment authorized.
+Status: EX-010 committed; EX-011 ready for review. No later increment authorized.
 Health-only Goravel foundation exists; no Ray domain functionality is enabled.
 
 The [40-task backlog](goravel-migration-plan.md) is authoritative for scope,
@@ -261,6 +261,11 @@ reactions, and photos with explicit IDs, dates, nulls, and decimal handling.
 Acceptance: fixture relationships round-trip through read queries without
 truncation, implicit schema changes, or changed delete conventions.
 Verification: G(TestMomentRelationshipMapping); D.
+Evidence: [moment storage report](migration/moment-storage.md) and
+[test/source hashes](migration/ex011-evidence.json). Eight raw mappings/read methods,
+16 native/race tests, vet and CGO-free Linux all-package builds pass; private DB
+remains byte-identical. PROV-001 records absent explicit/derived grant provenance;
+no authorization, repair or delete behavior is implemented. G2 remains open.
 Safe stop: mapping-only slice; no mutation endpoints or side effects.
 
 ### EX-012 — Map notification and device storage
@@ -314,6 +319,10 @@ Objective/components: implement query-scoped read access and `my_access` in
 `ray-go/` services/repositories using existing access rows and author invariant.
 Acceptance: the synthetic access matrix passes; unauthorized nested access is
 excluded; derived access is not rewritten during reads.
+Review [PROV-001](migration/moment-storage.md#prov-001--grant-provenance-is-not-stored):
+raw access row existence does not establish valid permission or explicit origin.
+Preserve distinct target expectations for stale/missing rows; do not infer origin
+from current visibility or grantor.
 Verification: G(TestMomentReadAccessMatrix); D.
 Safe stop: pure read-access slice complete; no mutations.
 
