@@ -744,7 +744,7 @@ Ray was gracefully reloaded. The service remained active, the root returned 200,
 the unauthenticated admin endpoint redirected to login, and recent Ray journal
 priority-error count was zero. Read-only fingerprints of pre-existing person
 ownership and historical admin audit entries matched before and after deployment.
-The unrelated nginx changes and other local files were preserved. Authenticated
-admin dashboard and list verification is pending; no production person records
-were created or edited for this check. Historical authorization and attribution
-questions remain separate.
+The unrelated nginx changes and other local files were preserved. The operator
+confirmed that the signed-in admin dashboard, user list and person list loaded
+normally; no production person records were created or edited for this check.
+Historical authorization and attribution questions remain separate.
