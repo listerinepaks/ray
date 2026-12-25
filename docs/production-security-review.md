@@ -702,8 +702,13 @@ No migration, token rotation, revocation, or historical-log cleanup was run.
 A read-only fingerprint of the token records matched before and after the
 deployment. Ray remained active, its root returned 200, the unauthenticated
 admin endpoint redirected to login, and the recent Ray journal had no priority
-errors. Authenticated admin and mobile verification remains pending; the 24
-isolated tests cover the synthetic admin behavior and token-record preservation.
+errors. The operator confirmed that the authenticated token list shows owners
+and creation dates without token values, that a user-deletion confirmation did
+not display a token value, and that the native mobile app remained signed in and
+worked after reload. The operator's result for the identifiable token entries in
+the recent-activity area was not explicit; live activity-feed verification
+remains unconfirmed. The 24 isolated tests cover the synthetic admin behavior
+and token-record preservation.
 Historical entries without content types, retained rows and backups remain
 separate exposure questions; no claim is made that historical secrets were
 removed.
