@@ -84,6 +84,7 @@ later use atomic domain services; no such mutations are implemented here.
 | `app/models/` | Explicit legacy identity/moment records, calendar/decimal values and redacted credentials |
 | `app/identity/` | Read-only identity/group/permission/token persistence; no authentication/authorization policy |
 | `app/moments/` | Raw moment/relationship reads; no authorization or reconciliation |
+| `app/notifications/` | Raw notification/device reads; credential-safe tokens, no visibility/delivery/lifecycle policy |
 | `app/observability/` | JSON logging and safe framework-log channel |
 
 Identity storage is implemented and fixture-tested; it is not wired into HTTP
@@ -104,6 +105,13 @@ the app; that proof remains EX-015 behind the retained resource/schema gates.
 additional tables and byte-identical read state. `StoredMomentAccess` is raw data,
 not a valid-permission or explicit-grant assertion: legacy storage has no reliable
 grant provenance. Authorization/reconciliation remain separate future increments.
+
+[EX-012 notification/device evidence](../docs/migration/notification-storage.md)
+covers recipient ordering, read state, nullable historical references and opaque
+push-token preservation/redaction. These records are not response DTOs; a stored
+notification never establishes content access. No read marks, device updates or
+push sends occur. [PROV-001](../docs/migration/access-provenance.md) must be resolved
+before reconciliation or production access-data transformation.
 
 Seven explicit providers: log, validation, view, database, SQLite, route and Gin.
 Validation/view are Gin provider dependencies. Goravel also registers its base

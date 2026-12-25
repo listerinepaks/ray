@@ -130,6 +130,7 @@ block independent contract inventory or fixture work.
 | D7 | Admin deletion and group/permission workflows | Define supported delete/reassign/deactivate actions and map any used Django permission grants; protect the last privileged account | A2/A3 |
 | D8 | Optional delivery modernization | Retain bounded existing delivery behavior for migration; evaluate durable outbox/retries later, reusing Quickmill where appropriate and justifying additional services | N2 only; does not block N1 or retirement |
 | D9 | Administrative architecture — deferred | Separately evaluate frontend and shared toolkit on their merits; prior React-specific details are provisional; does not block the compatibility/memory proof | A1 / EX-029 |
+| PROV-001 | Access provenance — unresolved | [Issue and required evidence](migration/access-provenance.md): preserve legitimate custom grants, revoke stale derived access, establish reconstruction limits and future source representation; no blind rebuild | EX-023; before any access reconciliation or production access-data transformation |
 
 ## Release classifications
 
@@ -224,7 +225,8 @@ than deferring all testing until the end.
   EX-010 adds verified [identity storage mappings](migration/identity-storage.md)
   without changing the database. EX-011 adds verified [raw moment/relationship
   mappings](migration/moment-storage.md), including the unresolved grant-provenance
-  finding; EX-012–014 and complete G2 acceptance remain open.
+  finding. EX-012 adds verified [notification/device storage](migration/notification-storage.md)
+  without visibility/delivery/lifecycle policy; EX-013/014 and complete G2 acceptance remain open.
   Depends on G1, P1. **Classification:** Migration required.
 - [ ] **G3 — Prove native authentication plus the read-only feed.** Accept
   existing-style DRF tokens and implement moment listing/detail with nested

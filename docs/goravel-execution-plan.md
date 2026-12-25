@@ -1,6 +1,6 @@
 # Goravel migration: bounded execution increments
 
-Status: EX-010 committed; EX-011 ready for review. No later increment authorized.
+Status: EX-011 committed; EX-012 ready for review. No later increment authorized.
 Health-only Goravel foundation exists; no Ray domain functionality is enabled.
 
 The [40-task backlog](goravel-migration-plan.md) is authoritative for scope,
@@ -20,6 +20,10 @@ choosing architecture and implementation: durable design, reliable verification,
 security, and demonstrated reuse justify additional effort. Compare alternatives
 on their merits, including long-term maintenance and operations, rather than
 selecting whichever fits the current session fastest.
+
+**Open architectural gate:** [PROV-001 access provenance](migration/access-provenance.md)
+must be resolved under EX-023 before access reconciliation or production access-data
+transformation. Storage mappings do not satisfy this gate or authorize schema changes.
 
 ## Session contract
 
@@ -275,6 +279,10 @@ Objective/components: map notification/dedupe and push-device tables, including
 nullable relationships and enabled state, without sending notifications.
 Acceptance: existing rows and fields read correctly; no credentials enter logs.
 Verification: G(TestNotificationDeviceMapping); D.
+Evidence: [notification/device storage report](migration/notification-storage.md)
+and [verification hashes](migration/ex012-evidence.json). Two explicit tables, raw
+recipient/device reads, credential redaction and byte-identical private DB verified.
+Visibility, lifecycle, delivery and catalog target regressions remain separate.
 Safe stop: remaining application tables mapped; outbound push still disabled.
 
 ### EX-013 — Establish existing and empty SQLite baselines
@@ -396,10 +404,14 @@ Safe stop: policies reviewable; no permissions or user records changed.
 ### EX-023 — Resolve identity-link and sharing corrections
 
 Parent: P3. Prerequisites: EX-021. Effort: small.
-Objective/components: record D4–D6 and fixture expectations for approved claiming,
+Objective/components: resolve [PROV-001](migration/access-provenance.md), including
+legacy reconstruction limits, preservation of legitimate custom grants, stale-access
+handling and future provenance representation; record D4–D6 and fixture expectations for approved claiming,
 old/new identity revocation, notification visibility, and omitted PATCH grants.
 Acceptance: intentional corrections distinguished from parity, with resolved
-human choices and negative-case expectations; no silent privacy changes.
+human choices and negative-case expectations; no silent privacy changes. PROV-001
+resolution and verification strategy must be approved before access reconciliation
+or production access-data transformation; no automatic rebuild of all grants.
 Verification: D; compare decision matrix with EX-005 fixtures and backlog.
 Safe stop: corrected behavior specified before mutation implementation.
 
@@ -539,7 +551,7 @@ Safe stop: A2 complete; broader admin replacement remains unfinished.
 
 ### EX-037 — Implement atomic moment creation
 
-Parent: C1. Prerequisites: EX-026, EX-023. Effort: medium.
+Parent: C1. Prerequisites: EX-026, EX-023, resolved PROV-001. Effort: medium.
 Objective/components: add moment creation service with tags, grants, validation,
 and author-access invariant; no notification delivery yet.
 Acceptance: each visibility mode produces expected access; invalid nested data
@@ -983,7 +995,8 @@ Safe stop: R2 ready for human review; production cutover requires separate autho
 ### EX-079 — Execute the specifically authorized production cutover
 
 Parent: R3. Prerequisites: EX-078 plus explicit production authorization and
-approved runbook/window. Effort: medium.
+approved runbook/window. Any access-data transformation also requires resolved
+PROV-001 and approved isolated rehearsal evidence. Effort: medium.
 Objective/components: execute only the rehearsed backup/stop/switch/start/smoke
 procedure for systemd/nginx/SQLite and the admin route handoff.
 Acceptance: one write owner, required smoke checks, resource sampling, and health

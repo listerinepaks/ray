@@ -132,3 +132,9 @@ metadata. Use raw `StoredMomentAccess` records without authorization or provenan
 inference. C1/C2/A4 own the eventual resolution under D4/D6/D7; EX-016 must account
 for invalid/stale rows. No schema or reconciliation design is selected here; the
 existing decisions and deferred D9 remain open.
+
+EX-012/user direction makes [PROV-001](access-provenance.md) an explicit unresolved
+architectural gate. EX-023 must resolve grant preservation, stale-access handling,
+reconstruction limits and future provenance representation before reconciliation
+or production access-data transformation. No schema change, heuristic, rebuild or
+production activity is authorized by this record. D9 remains deferred.

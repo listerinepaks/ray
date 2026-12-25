@@ -10,7 +10,7 @@ import (
 
 const redacted = "[REDACTED]"
 
-// Credential holds an opaque database credential (password hash or token key).
+// Credential holds an opaque database credential (password hash, native key or push token).
 // It provides accidental-disclosure protection, not encryption or protection
 // against reflection/unsafe access to process memory. It performs no validation.
 type Credential struct{ value string }
