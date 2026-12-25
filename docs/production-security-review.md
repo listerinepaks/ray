@@ -26,11 +26,11 @@ ownership are in the catalog. This register grants no additional authority.
 | PSR-002 / High | `DEFECT-CLAIM-IDENTITY`: unauthorized claims locally reproduced; existing-person claiming is suspended by deployed containment | Review historical links and establish verified identity linking; no historical compromise established | D4 policy decision and target regression; C2 |
 | PSR-003 / High | `DEFECT-CLAIM-ATOMICITY`: failed validation persisted a claim; deployed containment blocks claims and validates new profiles before saving | Assess historical failed claims; corrective writes require a reviewed repair plan | Atomic service operation; C2 |
 | PSR-004 / High | `DEFECT-NOTIFICATION-VISIBILITY`: recipient gets a reference to an inaccessible private moment; synthetic push mocked | Determine actual notification payload content, persisted rows, delivery configuration and recipients; no real delivery was demonstrated locally | Check recipient visibility; D5/N1 |
-| PSR-005 / High | `ADMIN-VIEW-ONLY-PROFILE-ACTION`: staff with only `auth.view_user` can POST the profile-creation action; locally reproduced | Determine whether such staff exist and can reach admin, and whether the action was used | Explicit action-level permission and shared domain services; A1/A2 |
+| PSR-005 / High | `ADMIN-VIEW-ONLY-PROFILE-ACTION`: view-only staff could invoke profile creation; permission containment deployed at `5aaccec` | Verify authenticated admin access; assess historical action use | Explicit action-level permission and shared domain services; A1/A2 |
 | PSR-006 / High | `ADMIN-TOKEN-LIST-CREDENTIAL`: token keys were visible in admin; read-only inventory containment deployed at `caad49f` | Complete authenticated admin verification; assess historical screenshots, exports and access | Redact credentials, use safe references and explicit token permissions; A2 |
 | PSR-007 / High | `ADMIN-TOKEN-REVOCATION`: deletion recorded raw keys; admin token deletion disabled and identifiable history hidden at `caad49f` | Verify authenticated views; assess historical readers, entries missing content type and backups; preserve evidence | Safe deletion attribution and redacted historical projection; A2/A3 |
 | PSR-008 / High | `DEFECT-CUSTOM-PATCH`: editing tags while omitting custom access drops explicit grants; locally reproduced | Assess unintended sharing changes and user impact; no production state examined | Separate omitted/replacement semantics; D6/C1 |
-| PSR-009 / Medium | `ADMIN-PROFILE-ACTION-ATTRIBUTION`: successful profile creation emits no admin LogEntry; locally reproduced | Establish alternative evidence for historical action attribution and review who could execute it | Atomic administrative attribution; A3 |
+| PSR-009 / Medium | `ADMIN-PROFILE-ACTION-ATTRIBUTION`: successful profile creation lacked a person-level LogEntry; attribution containment deployed at `5aaccec` | Establish alternative evidence for historical action attribution and review who could execute it | Atomic administrative attribution; A3 |
 | PSR-010 / High, conditional | Inherited UserAdmin exposes privileged flags/groups/direct permissions without Ray-specific field policy; source inspected, no production privilege escalation attempted | Review actual staff permissions, editable fields and group composition; distinguish intended privileged administrators from restricted operators | D2/D7 explicit privilege boundaries, last-privileged-account protection; A1/A2 |
 | PSR-011 / High | A friends-moment local media resource was reachable without authentication; the known origin route now returns 404/no-store after authorized containment | Complete post-deployment browser/mobile checks, assess other possible paths and historical exposure; previously cached copies cannot be recalled by this change | Preserve media compatibility while enforcing agreed access; deployment/media workstreams |
 | PSR-012 / Medium | `DEFECT-LOGIN-NONOBJECT`, `DEFECT-DUPLICATE-TAGS`: malformed requests can return 500; local probes | Assess error payloads/availability impact under deployed settings; local results do not establish secret disclosure | Explicit validation and target tests; I1/C1 |
@@ -736,3 +736,15 @@ permission, attribution and rollback tests passed. No production behavior,
 records or permissions were changed; the candidate is pending review. Staff
 who may change users but lack person-add permission will no longer cause
 implicit profile creation when saving a user.
+
+**Deployment:** The operator approved the final patch. The full isolated Django
+suite passed 32 tests after the transaction safeguard, with in-memory SQLite and
+push mocked. Security commit `5aaccec` was fast-forwarded from `caad49f` and
+Ray was gracefully reloaded. The service remained active, the root returned 200,
+the unauthenticated admin endpoint redirected to login, and recent Ray journal
+priority-error count was zero. Read-only fingerprints of pre-existing person
+ownership and historical admin audit entries matched before and after deployment.
+The unrelated nginx changes and other local files were preserved. Authenticated
+admin dashboard and list verification is pending; no production person records
+were created or edited for this check. Historical authorization and attribution
+questions remain separate.
