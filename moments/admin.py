@@ -2,6 +2,8 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.admin.sites import NotRegistered
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from rest_framework.authtoken.admin import TokenAdmin as BaseTokenAdmin
 from rest_framework.authtoken.models import Token, TokenProxy
 
@@ -54,12 +56,19 @@ class PersonProfileInline(admin.StackedInline):
         return 0 if Person.objects.filter(linked_user=obj).exists() else 1
 
 
-@admin.action(description="Create linked person profiles for selected users")
+@admin.action(permissions=["create_profiles"], description="Create linked person profiles for selected users")
+@transaction.atomic
 def create_missing_person_profiles(modeladmin, request, queryset):
+    if not modeladmin.has_create_profiles_permission(request):
+        raise PermissionDenied
+    users = list(queryset)
+    if any(not modeladmin.has_change_permission(request, user) for user in users):
+        raise PermissionDenied
     created = 0
-    for user in queryset:
-        _, was_created = ensure_linked_person_for_user(user)
+    for user in users:
+        person, was_created = ensure_linked_person_for_user(user)
         if was_created:
+            admin.site.get_model_admin(Person).log_addition(request, person, "Created linked person profile.")
             created += 1
     modeladmin.message_user(
         request,
@@ -77,6 +86,9 @@ except NotRegistered:
 class RayUserAdmin(BaseUserAdmin):
     inlines = [PersonProfileInline]
     actions = [create_missing_person_profiles]
+
+    def has_create_profiles_permission(self, request):
+        return self.has_change_permission(request) and request.user.has_perm("moments.add_person")
 
     def get_deleted_objects(self, objs, request):
         # Django's cascade confirmation renders Token.__str__(), which is its key.
@@ -109,21 +121,32 @@ class RayUserAdmin(BaseUserAdmin):
             display.append("linked_person")
         return display
 
+    @transaction.atomic
     def save_formset(self, request, form, formset, change):
         if formset.model is Person:
             instances = formset.save(commit=False)
             for obj in instances:
+                creating = obj._state.adding
+                permission = "moments.add_person" if creating else "moments.change_person"
+                if not request.user.has_perm(permission):
+                    raise PermissionDenied
                 obj.linked_user = form.instance
                 if obj.created_by_id is None:
                     obj.created_by = form.instance
                 obj.save()
+                if creating:
+                    admin.site.get_model_admin(Person).log_addition(request, obj, "Created linked person profile.")
             formset.save_m2m()
             return
         super().save_formset(request, form, formset, change)
 
+    @transaction.atomic
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
-        ensure_linked_person_for_user(form.instance)
+        if request.user.has_perm("moments.add_person"):
+            person, created = ensure_linked_person_for_user(form.instance)
+            if created:
+                admin.site.get_model_admin(Person).log_addition(request, person, "Created linked person profile.")
 
 
 @admin.register(Person)
