@@ -748,3 +748,9 @@ The unrelated nginx changes and other local files were preserved. The operator
 confirmed that the signed-in admin dashboard, user list and person list loaded
 normally; no production person records were created or edited for this check.
 Historical authorization and attribution questions remain separate.
+
+**Operator closure:** The person-admin checkpoint at `5aaccec` and immediate
+Django administration containment are complete. Historical authorization and
+attribution findings remain open for separate assessment; no additional Django
+security changes are planned absent a new material production vulnerability.
+Stale grants and PROV-001 remain unresolved and must not be reconciled blindly.
