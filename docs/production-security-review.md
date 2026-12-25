@@ -712,3 +712,27 @@ and token-record preservation.
 Historical entries without content types, retained rows and backups remain
 separate exposure questions; no claim is made that historical secrets were
 removed.
+
+**Operator acceptance:** Token-admin containment at `caad49f` is complete and
+no further live testing is requested. The unverified live activity-feed check,
+historical entries with missing content types, and possible prior exposure in
+records, backups and exports remain documented limitations.
+
+### Person administration permission and attribution review
+
+The separate `security/django-person-admin` worktree contains an undeployed
+candidate for PSR-005 and PSR-009. The bulk profile-creation action requires
+both user-change and person-add permission, including per-user authorization,
+and records each created person in the administrator audit log. User-admin
+inline and implicit creation also require appropriate person permissions and
+record the acting administrator when a person is created. `created_by` retains
+its existing owner semantics; the separate audit entry identifies the actor.
+Creation and attribution are transactional. Direct Person admin retains Django's
+existing model permissions and standard creation audit.
+
+The complete isolated Django suite passed 31 tests before the final inline
+transaction safeguard. After that change, all eight focused person-admin
+permission, attribution and rollback tests passed. No production behavior,
+records or permissions were changed; the candidate is pending review. Staff
+who may change users but lack person-add permission will no longer cause
+implicit profile creation when saving a user.
