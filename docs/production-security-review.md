@@ -675,3 +675,21 @@ backlog C2, subject to unresolved PROV-001.
 **Operator acceptance:** The deployment at `c43abc0` is complete. The isolated
 regression results and reported post-deployment checks are sufficient for this
 checkpoint; no further production identity tests are required.
+
+### Token administration containment prepared
+
+The separate `security/django-token-admin` worktree contains an undeployed
+candidate for PSR-006/007. It shows token owners and creation dates without
+keys, disables token creation and revocation through Django administration,
+redacts token values from user-deletion confirmations, and omits token-related
+historical entries from the admin activity feed without deleting evidence.
+Existing tokens and mobile sessions are unchanged. Historical database rows,
+backups and exports may still contain keys; this candidate does not cleanse
+them. Entries whose content type is missing cannot reliably be identified as
+token entries by the feed filter and require separate assessment.
+
+The complete Django suite passed 24 tests with synthetic data, in-memory SQLite
+and push delivery mocked. The new tests cover token list and detail access,
+single and bulk user-deletion confirmations, and retention without display of
+synthetic historical token log entries. No token-admin change has been deployed;
+admin token creation and revocation becoming unavailable is a review decision.
