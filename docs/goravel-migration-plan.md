@@ -221,6 +221,8 @@ than deferring all testing until the end.
   covers raw FK/transactions/locking/WAL and schema preservation. G2 remains open
   for model mappings, legacy/fresh baselines, deletion semantics and final
   configuration review under EX-010–014; no production journal change selected.
+  EX-010 adds verified [identity storage mappings](migration/identity-storage.md)
+  without changing the database; EX-011–014 and complete G2 acceptance remain open.
   Depends on G1, P1. **Classification:** Migration required.
 - [ ] **G3 — Prove native authentication plus the read-only feed.** Accept
   existing-style DRF tokens and implement moment listing/detail with nested

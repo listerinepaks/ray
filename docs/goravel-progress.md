@@ -1,6 +1,6 @@
 # Goravel migration progress
 
-Status: EX-008 committed; EX-009 complete and ready for review, uncommitted.
+Status: EX-009 committed; EX-010 complete and ready for review, uncommitted.
 No later increment is authorized. Health-only backend exists; no Ray domain API.
 Quickmill remains the primary project; Ray can advance one authorized increment
 at a time. Last execution update: 2026-12-24.
@@ -13,12 +13,13 @@ at a time. Last execution update: 2026-12-24.
   **EX-003** committed as `51894120fab601b36c9ec2d777f7200bf5c329cf`;
   **EX-004** committed as `3f946ad`;
   **EX-005** committed as `c7c9de8`;
-  **EX-008** committed as `3caca7f` (approved based on reported verification;
-  Linux execution, representative performance/comparable memory still outstanding).
-- Current increment: **EX-009**, [canonical SQLite/health report](migration/sqlite-verification.md)
-  and [results/source hashes](migration/ex009-evidence.json).
-- Next recommended increment, awaiting authorization: **EX-010 — legacy user,
-  group and token storage mapping**, small. EX-006 remains not started
+  **EX-008** committed as `3caca7f`;
+  **EX-009** committed as `02a0c50` (approved based on reported verification;
+  single-connection throughput remains provisional pending representative load).
+- Current increment: **EX-010**, [identity storage report](migration/identity-storage.md)
+  and [test/source hashes](migration/ex010-evidence.json).
+- Next recommended increment, awaiting authorization: **EX-011 — moment and
+  access relationship mappings**, medium. EX-006 remains not started
   (eligible, unauthorized); EX-007 remains blocked on EX-006 and an isolated Linux
   host. **No gate was bypassed:** EX-008 required completed EX-004; EX-015 still
   requires EX-007 and EX-014, and EX-020 still requires the controlled baseline.
@@ -83,30 +84,30 @@ are unchanged; EX-009 did not remeasure or tune memory. These are not systemd
 accounting, Go heap, peak/workload results, a 30 MiB gate or a Django comparison.
 Linux execution/deployment and comparable resource evidence remain outstanding.
 
-EX-009 verification (2026-12-24): from `ray-go/`, `CGO_ENABLED=0 go test
+EX-009's [SQLite report](migration/sqlite-verification.md) retains canonical FK,
+rollback, locking/WAL and readiness evidence. Pool 1/1, busy timeout 1000ms and
+inherited journal/durability/cache settings remain provisional and unchanged.
+Real schema-read readiness replaces Ping; context cancellation may surface as
+BUSY during lock waits. G2/EX-014 remain open and resource gates are intact.
+
+EX-010 verification (2026-12-24): from `ray-go/`, `CGO_ENABLED=0 go test
 -mod=readonly ./... -count=1 -v` and `CGO_ENABLED=1 go test -race -mod=readonly
-./... -count=1 -v` passed **12 named tests** plus subtests; `go vet ./...` and
-static Linux amd64/arm64 cross-builds passed. Same pinned SDK/caches as EX-008.
-Fixtures are generated automatically per integration suite and independent
-experiment copies are used; canonical bundles pass pristine cleanup verification.
-Original EX-005 bundle also passed `--check`. No Django source or production read.
+./... -count=1 -v` passed **14 named tests** plus subtests. `go vet ./...` and
+CGO-free Linux amd64/arm64 all-package builds passed. Same pinned SDK/caches as
+EX-008. Eight explicit identity table mappings and six read-only store operations
+preserve password/native-key bytes, nullable/fractional UTC times, flags, groups,
+join IDs and permission/content-type namespaces. Credential formatting/logging/
+serialization safeguards pass. Model metadata/read queries leave the private
+test database byte-identical; a pre-baseline last_login variant supplies non-NULL
+coverage without changing the canonical bundle. Canonical fixture cleanup and
+the original EX-005 bundle's pristine check pass.
 
-Per-connection FK/timeout settings survive pool replacement; real deferred-FK
-commit failure, Goravel callback/panic rollback, writer locking/cancellation,
-DELETE/WAL snapshots/checkpoints, schema preservation and startup/health failures
-pass. Readiness uses a real `PRAGMA schema_version` read: this driver has no
-Pinger, so Ping alone did not test SQLite locks. It returns safe 503 around 1s
-under exclusive locking and 2s under pool exhaustion, recovers after release,
-and does not block liveness. Caller cancellation suppresses output; logging no
-longer labels an unwritten cancelled request successful. The driver may return
-BUSY on an expired context: future retry/error policy must check context first.
-
-Defaults unchanged: pool 1/1, busy timeout 1000ms, inherited journal/durability/
-cache settings. WAL enables reader/writer overlap but still serializes writers;
-pinned readers block truncation. No speculative tuning, new memory run, dependency
-change, automatic retry or journal migration. G2/EX-014 stay open for completed
-model/fresh-schema acceptance; D9 deferred and EX-006/007 gates intact.
-Suggested commit: `test(ray): verify canonical SQLite configuration and health`.
+No authentication/authorization policy, admin UI, mutation API, schema migration,
+dependency/SQLite setting change, Django source change, production access or
+memory tuning. Missing rows/cancelled reads/storage failure return safe outcomes.
+Original catalog/memory reports remain unchanged. No new vulnerability scan or
+Linux execution claim; D9 deferred and EX-006/007/014 gates intact.
+Suggested commit: `feat(ray): map legacy identity storage with credential redaction`.
 
 ## Increment record
 
@@ -121,7 +122,8 @@ keep this file concise. Never mark an unrun command as passing.
 | EX-004 | Committed / 2026-12-24 | [Conventions](migration/implementation-conventions.md), [D1 pins/driver evidence](migration/decisions.md), [security register](production-security-review.md); default/CGO-free smoke passed | `3f946ad` | User approved reported verification without independent source inspection; deployment/memory gates retained |
 | EX-005 | Committed / 2026-12-24 | [Fixtures](migration/fixtures.md); 89 mappings, 240-entry matrix; nine tests, generation/check/reset passed | `c7c9de8` | User approved reported results/prerequisites without independent inspection; EX-006/007 gates retained |
 | EX-008 | Committed / 2026-12-24 | [Scaffold](migration/scaffold.md); eight native/race tests, clean boot/build, static Linux builds, identical repeat amd64 binary, scan clear, preliminary native RSS | `3caca7f` | User approved reported results; Linux execution and comparable workload/memory evidence outstanding |
-| EX-009 | Ready for review / 2026-12-24 | [SQLite/health](migration/sqlite-verification.md); 12 native/race tests, canonical fixtures, FK/rollback/locking/WAL/probes, vet/static Linux builds | Uncommitted; checkpoint reached | Next EX-010 small; G2/EX-014 and EX-006/007 retained; D9 deferred; no memory tuning |
+| EX-009 | Committed / 2026-12-24 | [SQLite/health](migration/sqlite-verification.md); 12 native/race tests, canonical fixtures, FK/rollback/locking/WAL/probes, vet/static Linux builds | `02a0c50` | User approved reported results; pool throughput under representative load remains provisional |
+| EX-010 | Ready for review / 2026-12-24 | [Identity storage](migration/identity-storage.md); eight table mappings, safe credential values/store, byte-identical read state, 14 native/race tests, vet/Linux builds | Uncommitted; checkpoint reached | Next EX-011 medium; auth remains EX-015 behind EX-006/007/014; D9 deferred |
 
 Statuses: authorized, in progress, blocked, ready for review, committed. A
 verified increment may be ready for review without being committed. Record the

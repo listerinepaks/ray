@@ -1,6 +1,6 @@
 # Goravel migration: bounded execution increments
 
-Status: EX-008 committed; EX-009 ready for review. No later increment authorized.
+Status: EX-009 committed; EX-010 ready for review. No later increment authorized.
 Health-only Goravel foundation exists; no Ray domain functionality is enabled.
 
 The [40-task backlog](goravel-migration-plan.md) is authoritative for scope,
@@ -245,6 +245,12 @@ and repositories with explicit names/types.
 Acceptance: IDs, memberships, active/staff flags, and token rows read unchanged;
 no accidental timestamps, soft deletes, or automatic schema mutation.
 Verification: G(TestLegacyIdentityMapping); D.
+Evidence: [identity storage report](migration/identity-storage.md) and
+[test/source hashes](migration/ex010-evidence.json). Eight explicit identity-table
+mappings, a read-only Goravel store and credential redaction are verified against
+canonical fixtures. Full native/race suites pass 14 named tests; vet and CGO-free
+Linux all-package builds pass. Reads leave schema/data byte-identical. No native
+token authentication, effective authorization or admin presentation is added.
 Safe stop: tested read-only mapping; authentication not exposed yet.
 
 ### EX-011 — Map moments and access relationships
