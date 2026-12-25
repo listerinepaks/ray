@@ -1,7 +1,7 @@
 from io import BytesIO
 
 from django.core.files.base import ContentFile
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models import Count, OuterRef, Q, Subquery
 from django.http import Http404
 from django.contrib.auth import get_user_model
@@ -21,7 +21,6 @@ from .access import (
     get_moment_for_nested_view,
     moments_visible_to,
     resync_friends_moments_for_user,
-    resync_tagged_moment_access_for_person,
 )
 from .models import Comment, Friendship, Moment, MomentPhoto, Person, PushDevice, Reaction
 from .notifications import (
@@ -122,10 +121,10 @@ class ProfileMeView(APIView):
         serializer = ProfileSerializer(person, context={"request": request})
         return Response(serializer.data)
 
+    @transaction.atomic
     def patch(self, request):
         person = self.get_object()
         person_id = request.data.get("person_id")
-        linked_just_now = False
 
         if person_id not in (None, "", "null"):
             try:
@@ -137,24 +136,13 @@ class ProfileMeView(APIView):
 
         if person is None:
             if person_id is not None:
-                try:
-                    person = Person.objects.get(pk=person_id)
-                except Person.DoesNotExist:
-                    return Response({"person_id": ["That person does not exist."]}, status=400)
-                if person.linked_user_id is not None and person.linked_user_id != request.user.id:
-                    return Response({"person_id": ["That person has already been claimed."]}, status=400)
-                person.linked_user = request.user
-                if not person.created_by_id:
-                    person.created_by = request.user
-                person.save(update_fields=["linked_user", "created_by"])
-                linked_just_now = True
+                return Response({"person_id": ["Claiming an existing profile is temporarily unavailable. Contact the Ray administrator for help."]}, status=400)
             else:
-                person = Person.objects.create(
+                person = Person(
                     created_by=request.user,
                     linked_user=request.user,
                     name=self._default_name(),
                 )
-                linked_just_now = True
         elif person_id is not None and person_id != person.id:
             return Response({"person_id": ["Your account is already linked to a different person."]}, status=400)
 
@@ -166,8 +154,6 @@ class ProfileMeView(APIView):
         )
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        if linked_just_now:
-            resync_tagged_moment_access_for_person(person)
         return Response(serializer.data)
 
 

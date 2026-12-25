@@ -3,11 +3,13 @@ from unittest.mock import patch
 from datetime import date
 from django.test import override_settings
 from rest_framework import status
+from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
 from .access import sync_moment_access
 from .models import Comment, Friendship, Moment, MomentAccess, MomentPerson, Notification, Person
 from .notifications import _create_notification, _send_push, notify_friend_posted, notify_mentions
+from .serializers import ProfileSerializer
 from .user_profiles import ensure_linked_person_for_user
 
 
@@ -206,6 +208,54 @@ class LinkedPersonProfileTests(APITestCase):
         self.assertEqual(person.created_by, user)
         self.assertEqual(person.name, "alice")
 
+    def test_invalid_new_profile_does_not_create_link_or_change_access(self):
+        user = get_user_model().objects.create_user(username="unlinked")
+        self.client.force_authenticate(user)
+        before_people = Person.objects.count()
+        before_access = list(MomentAccess.objects.order_by("id").values_list())
+
+        response = self.client.patch("/api/profile/me/", {"display_name": ""}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Person.objects.count(), before_people)
+        self.assertFalse(Person.objects.filter(linked_user=user).exists())
+        self.assertEqual(list(MomentAccess.objects.order_by("id").values_list()), before_access)
+
+    def test_new_profile_and_existing_profile_edit_work_without_access_changes(self):
+        user = get_user_model().objects.create_user(username="unlinked")
+        self.client.force_authenticate(user)
+        before_access = list(MomentAccess.objects.order_by("id").values_list())
+
+        response = self.client.patch("/api/profile/me/", {"display_name": "New name"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        person = Person.objects.get(linked_user=user)
+        self.assertEqual(person.name, "New name")
+        self.assertEqual(person.created_by, user)
+
+        response = self.client.patch("/api/profile/me/", {"person_id": person.id, "display_name": "Edited"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        person.refresh_from_db()
+        self.assertEqual(person.name, "Edited")
+        invalid = self.client.patch("/api/profile/me/", {"display_name": ""}, format="json")
+        self.assertEqual(invalid.status_code, status.HTTP_400_BAD_REQUEST)
+        person.refresh_from_db()
+        self.assertEqual(person.name, "Edited")
+        self.assertEqual(list(MomentAccess.objects.order_by("id").values_list()), before_access)
+
+    def test_failure_after_profile_save_rolls_back_identity_creation(self):
+        user = get_user_model().objects.create_user(username="unlinked")
+        self.client.force_authenticate(user)
+        original_update = ProfileSerializer.update
+
+        def save_then_fail(serializer, instance, data):
+            original_update(serializer, instance, data)
+            raise RuntimeError("synthetic failure")
+
+        with patch.object(ProfileSerializer, "update", save_then_fail):
+            with self.assertRaisesMessage(RuntimeError, "synthetic failure"):
+                self.client.patch("/api/profile/me/", {"display_name": "New name"}, format="json")
+        self.assertFalse(Person.objects.filter(linked_user=user).exists())
+
 
 class FriendshipAndAccessTests(APITestCase):
     def setUp(self):
@@ -214,7 +264,7 @@ class FriendshipAndAccessTests(APITestCase):
         self.wife = User.objects.create_user(username="wife", password="pw12345")
         self.daughter = User.objects.create_user(username="daughter", password="pw12345")
 
-    def test_claiming_person_backfills_tagged_access(self):
+    def test_unapproved_claim_preserves_person_and_tagged_access(self):
         wife_person = Person.objects.create(created_by=self.author, name="Wife")
         daughter_person = Person.objects.create(
             created_by=self.author,
@@ -231,6 +281,7 @@ class FriendshipAndAccessTests(APITestCase):
         MomentPerson.objects.create(moment=moment, person=wife_person)
         MomentPerson.objects.create(moment=moment, person=daughter_person)
         sync_moment_access(moment)
+        before_access = list(MomentAccess.objects.order_by("id").values_list())
 
         self.client.force_authenticate(self.wife)
         pre = self.client.get("/api/moments/")
@@ -238,12 +289,74 @@ class FriendshipAndAccessTests(APITestCase):
         self.assertEqual(len(pre.data), 0)
 
         claim = self.client.patch("/api/profile/me/", {"person_id": wife_person.id}, format="json")
-        self.assertEqual(claim.status_code, status.HTTP_200_OK)
+        self.assertEqual(claim.status_code, status.HTTP_400_BAD_REQUEST)
+        wife_person.refresh_from_db()
+        self.assertIsNone(wife_person.linked_user_id)
+        self.assertFalse(Person.objects.filter(linked_user=self.wife).exists())
+        self.assertEqual(list(MomentAccess.objects.order_by("id").values_list()), before_access)
 
         post = self.client.get("/api/moments/")
         self.assertEqual(post.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(post.data), 1)
-        self.assertEqual(post.data[0]["id"], moment.id)
+        self.assertEqual(len(post.data), 0)
+
+    def test_rejected_claim_with_invalid_profile_data_has_no_side_effects(self):
+        person = Person.objects.create(created_by=self.author, name="Unlinked person")
+        before_access = list(MomentAccess.objects.order_by("id").values_list())
+        self.client.force_authenticate(self.wife)
+
+        response = self.client.patch(
+            "/api/profile/me/", {"person_id": person.id, "display_name": ""}, format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        person.refresh_from_db()
+        self.assertIsNone(person.linked_user_id)
+        self.assertEqual(person.name, "Unlinked person")
+        self.assertFalse(Person.objects.filter(linked_user=self.wife).exists())
+        self.assertEqual(list(MomentAccess.objects.order_by("id").values_list()), before_access)
+
+    def test_claim_is_denied_even_for_a_person_created_by_requesting_user(self):
+        person = Person.objects.create(created_by=self.wife, name="Someone else")
+        self.client.force_authenticate(self.wife)
+
+        response = self.client.patch("/api/profile/me/", {"person_id": person.id}, format="multipart")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("temporarily unavailable", str(response.data["person_id"][0]))
+        self.assertIn("Contact the Ray administrator", str(response.data["person_id"][0]))
+        person.refresh_from_db()
+        self.assertIsNone(person.linked_user_id)
+        self.assertFalse(Person.objects.filter(linked_user=self.wife).exists())
+
+    def test_token_authenticated_claims_have_uniform_denial(self):
+        person = Person.objects.create(created_by=self.author, name="Unlinked person")
+        token = Token.objects.create(user=self.wife)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+        existing = self.client.patch("/api/profile/me/", {"person_id": person.id}, format="json")
+        missing = self.client.patch("/api/profile/me/", {"person_id": person.id + 10000}, format="json")
+
+        self.assertEqual(existing.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(missing.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(existing.data, missing.data)
+        person.refresh_from_db()
+        self.assertIsNone(person.linked_user_id)
+        self.assertFalse(Person.objects.filter(linked_user=self.wife).exists())
+
+    def test_linked_user_cannot_replace_profile_with_another(self):
+        own = Person.objects.create(created_by=self.wife, name="Own profile", linked_user=self.wife)
+        other = Person.objects.create(created_by=self.author, name="Unlinked person")
+        self.client.force_authenticate(self.wife)
+
+        response = self.client.patch(
+            "/api/profile/me/", {"person_id": other.id, "display_name": "Changed"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        own.refresh_from_db()
+        other.refresh_from_db()
+        self.assertEqual(own.name, "Own profile")
+        self.assertIsNone(other.linked_user_id)
 
     def test_friend_request_accept_and_friends_visibility(self):
         self.client.force_authenticate(self.author)
