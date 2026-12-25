@@ -1,0 +1,25 @@
+{% extends "admin/index.html" %}
+{% load i18n log %}
+{% block sidebar %}
+<div id="content-related">
+  <div class="module" id="recent-actions-module">
+    <h2>{% translate 'Recent actions' %}</h2>
+    <h3>{% translate 'My actions' %}</h3>
+    {% get_admin_log 10 as admin_log for_user user %}
+    <ul class="actionlist">
+      {% for entry in admin_log %}
+        {% if entry.content_type.app_label != 'authtoken' %}
+          <li>
+            {% if entry.is_deletion or not entry.get_admin_url %}
+              {{ entry.object_repr }}
+            {% else %}
+              <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+            {% endif %}
+            <br><span class="mini quiet">{{ entry.content_type.name|capfirst }}</span>
+          </li>
+        {% endif %}
+      {% empty %}<li>{% translate 'None available' %}</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

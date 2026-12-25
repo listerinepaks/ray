@@ -2,12 +2,41 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.admin.sites import NotRegistered
+from rest_framework.authtoken.admin import TokenAdmin as BaseTokenAdmin
+from rest_framework.authtoken.models import Token, TokenProxy
 
 from .models import Comment, Friendship, Moment, MomentAccess, MomentPerson, MomentPhoto, Person, Reaction
 from .user_profiles import ensure_linked_person_for_user
 
 
 User = get_user_model()
+
+
+class SafeTokenAdmin(BaseTokenAdmin):
+    """Allow inventory without exposing the token key in pages or URLs."""
+
+    list_display = ("user", "created")
+    list_display_links = None
+    actions = None
+
+    def has_view_permission(self, request, obj=None):
+        return obj is None and super().has_view_permission(request, obj)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+admin.site.unregister(TokenProxy)
+admin.site.register(TokenProxy, SafeTokenAdmin)
+# Existing token log entries can contain raw keys; retain them in the database
+# but do not render their representations or URLs in the admin activity feed.
+admin.site.index_template = "moments/admin/index.html"
 
 
 class PersonProfileInline(admin.StackedInline):
@@ -48,6 +77,21 @@ except NotRegistered:
 class RayUserAdmin(BaseUserAdmin):
     inlines = [PersonProfileInline]
     actions = [create_missing_person_profiles]
+
+    def get_deleted_objects(self, objs, request):
+        # Django's cascade confirmation renders Token.__str__(), which is its key.
+        user_ids = [obj.pk for obj in objs]
+        keys = tuple(Token.objects.filter(user_id__in=user_ids).values_list("key", flat=True))
+        deleted, counts, perms, protected = super().get_deleted_objects(objs, request)
+
+        def redact(value):
+            if isinstance(value, (list, tuple)):
+                return [redact(item) for item in value]
+            for key in keys:
+                value = str(value).replace(key, "[authentication token]")
+            return value
+
+        return redact(deleted), counts, perms, redact(protected)
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("person_links")
