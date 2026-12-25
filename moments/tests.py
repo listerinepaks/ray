@@ -1,11 +1,103 @@
 from django.contrib.auth import get_user_model
+from unittest.mock import patch
+from datetime import date
 from django.test import override_settings
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from .access import sync_moment_access
-from .models import Friendship, Moment, MomentPerson, Person
+from .models import Comment, Friendship, Moment, MomentAccess, MomentPerson, Notification, Person
+from .notifications import _create_notification, _send_push, notify_friend_posted, notify_mentions
 from .user_profiles import ensure_linked_person_for_user
+
+
+class NotificationPrivacyTests(APITestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.author = User.objects.create_user(username="author", password="password")
+        self.recipient = User.objects.create_user(username="recipient", password="password")
+        self.moment = Moment.objects.create(author=self.author, kind="other", date=date(2026, 1, 1), visibility_mode="private")
+        self.client.force_authenticate(self.recipient)
+
+    def grant(self):
+        return MomentAccess.objects.create(moment=self.moment, user=self.recipient, access_level="view")
+
+    def notification(self, **kwargs):
+        values = dict(user=self.recipient, actor=self.author, type=Notification.TYPE_FRIEND_POSTED, moment=self.moment)
+        values.update(kwargs)
+        return Notification.objects.create(**values)
+
+    def test_creation_and_push_use_moment_retrieval_access(self):
+        with patch("moments.notifications.send_push_to_user") as push:
+            _create_notification(user_id=self.recipient.id, actor_id=self.author.id, moment=self.moment, type=Notification.TYPE_FRIEND_POSTED)
+            self.assertFalse(Notification.objects.exists())
+            push.assert_not_called()
+            grant = self.grant()
+            _create_notification(user_id=self.recipient.id, actor_id=self.author.id, moment=self.moment, type=Notification.TYPE_FRIEND_POSTED)
+            notification = Notification.objects.get()
+            push.assert_called_once()
+            push.reset_mock()
+            grant.delete()
+            _send_push(notification)
+            push.assert_not_called()
+            _create_notification(user_id=self.recipient.id, actor_id=self.author.id, type=Notification.TYPE_FRIEND_REQUEST_RECEIVED)
+            self.assertEqual(Notification.objects.count(), 2)
+            push.assert_called_once()
+
+    def test_visibility_changes_counts_read_all_and_preserves_records(self):
+        grant = self.grant()
+        moment_notice = self.notification()
+        ordinary_notice = self.notification(moment=None, type=Notification.TYPE_FRIEND_REQUEST_RECEIVED)
+        first = self.client.get("/api/notifications/")
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(set(first.data), {"results", "unread_count"})
+        self.assertTrue({"id", "type", "user", "actor", "actor_username", "actor_avatar", "moment", "comment", "friendship", "read_at", "created_at"}.issubset(first.data["results"][0]))
+        self.assertEqual(first.data["unread_count"], 2)
+        self.assertEqual({n["id"] for n in first.data["results"]}, {moment_notice.id, ordinary_notice.id})
+        self.assertEqual(self.client.get(f"/api/moments/{self.moment.id}/").status_code, 200)
+        grant.delete()
+        self.assertEqual(self.client.get(f"/api/moments/{self.moment.id}/").status_code, 404)
+        response = self.client.get("/api/notifications/")
+        self.assertEqual(response.data["unread_count"], 1)
+        self.assertEqual([n["id"] for n in response.data["results"]], [ordinary_notice.id])
+        self.assertEqual(self.client.post("/api/notifications/read-all/").status_code, 204)
+        ordinary_notice.refresh_from_db()
+        moment_notice.refresh_from_db()
+        self.assertIsNotNone(ordinary_notice.read_at)
+        self.assertIsNone(moment_notice.read_at)
+        self.grant()
+        self.assertEqual(self.client.get("/api/notifications/").data["unread_count"], 1)
+        self.assertEqual(Notification.objects.count(), 2)
+
+    def test_filter_precedes_limit(self):
+        ordinary = self.notification(moment=None, type=Notification.TYPE_FRIEND_REQUEST_RECEIVED)
+        for _ in range(101):
+            self.notification()
+        response = self.client.get("/api/notifications/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([n["id"] for n in response.data["results"]], [ordinary.id])
+        self.assertEqual(response.data["unread_count"], 1)
+
+    def test_friend_post_and_mention_require_recipient_access(self):
+        Friendship.objects.create(requester=self.author, addressee=self.recipient, status=Friendship.STATUS_ACCEPTED)
+        comment = Comment.objects.create(moment=self.moment, author=self.author, text="Hello @recipient")
+        with patch("moments.notifications.send_push_to_user") as push:
+            notify_friend_posted(self.moment)
+            notify_mentions(comment)
+            self.assertEqual(Notification.objects.count(), 0)
+            push.assert_not_called()
+            self.grant()
+            notify_friend_posted(self.moment)
+            notify_mentions(comment)
+            self.assertEqual(set(Notification.objects.values_list("type", flat=True)), {"friend_posted", "mentioned"})
+            self.assertEqual(push.call_count, 2)
+
+    def test_author_without_access_row_matches_retrieval(self):
+        self.client.force_authenticate(self.author)
+        notice = self.notification(user=self.author, actor=self.recipient)
+        self.assertEqual(self.client.get(f"/api/moments/{self.moment.id}/").status_code, 404)
+        self.assertEqual(self.client.get("/api/notifications/").data["results"], [])
+        self.assertTrue(Notification.objects.filter(pk=notice.pk).exists())
 
 
 class RegistrationTests(APITestCase):

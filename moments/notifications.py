@@ -2,8 +2,9 @@ import re
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError
+from django.db.models import Q
 
-from .access import get_accepted_friend_user_ids
+from .access import get_accepted_friend_user_ids, moments_visible_to
 from .models import Comment, Friendship, Moment, Notification
 from .push import ray_push_log, send_push_to_user
 
@@ -11,7 +12,15 @@ from .push import ray_push_log, send_push_to_user
 MENTION_RE = re.compile(r"@([A-Za-z0-9_.-]+)")
 
 
+def visible_notifications(user):
+    visible_moments = moments_visible_to(user.id).values("id")
+    return user.notifications.filter(Q(moment__isnull=True) | Q(moment_id__in=visible_moments))
+
+
 def _create_notification(**kwargs) -> None:
+    moment = kwargs.get("moment")
+    if moment is not None and not moments_visible_to(kwargs["user_id"]).filter(pk=moment.pk).exists():
+        return
     try:
         notification = Notification.objects.create(**kwargs)
     except IntegrityError:
@@ -38,6 +47,8 @@ def _push_copy(notification: Notification) -> tuple[str, str]:
 
 
 def _send_push(notification: Notification) -> None:
+    if notification.moment_id and not moments_visible_to(notification.user_id).filter(pk=notification.moment_id).exists():
+        return
     ray_push_log(
         f"[RayPush] In-app notification created id={notification.id} type={notification.type} "
         f"user_id={notification.user_id}; attempting push."

@@ -4,6 +4,11 @@ from django.utils import timezone
 from .models import Friendship, Moment, MomentAccess, Person
 
 
+def moments_visible_to(user_id):
+    """Match the moment feed and detail endpoint's access-row policy."""
+    return Moment.objects.filter(access_list__user_id=user_id)
+
+
 def get_moment_access_level(user, moment) -> str | None:
     if moment.author_id == user.id:
         return MomentAccess.ACCESS_EDIT

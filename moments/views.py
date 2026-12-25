@@ -19,11 +19,13 @@ from .access import (
     can_edit_moment,
     accept_friendship,
     get_moment_for_nested_view,
+    moments_visible_to,
     resync_friends_moments_for_user,
     resync_tagged_moment_access_for_person,
 )
 from .models import Comment, Friendship, Moment, MomentPhoto, Person, PushDevice, Reaction
 from .notifications import (
+    visible_notifications,
     notify_friend_posted,
     notify_friend_request_accepted,
     notify_friend_request_received,
@@ -218,7 +220,7 @@ class MomentViewSet(ModelViewSet):
             .values("profile_photo")[:1]
         )
         return (
-            Moment.objects.filter(access_list__user=user)
+            moments_visible_to(user.id)
             .select_related("author")
             .prefetch_related("photos", "people__person", "access_list")
             .annotate(
@@ -478,7 +480,7 @@ class NotificationListView(APIView):
 
     def get(self, request):
         rows = (
-            request.user.notifications.select_related("actor")
+            visible_notifications(request.user).select_related("actor")
             .order_by("-created_at", "-id")[:100]
         )
         user_ids = {row.actor_id for row in rows}
@@ -492,7 +494,7 @@ class NotificationListView(APIView):
             many=True,
             context={"request": request, "avatar_by_user_id": avatar_by_user_id},
         )
-        unread_count = request.user.notifications.filter(read_at__isnull=True).count()
+        unread_count = visible_notifications(request.user).filter(read_at__isnull=True).count()
         return Response({"results": serializer.data, "unread_count": unread_count})
 
 
@@ -500,7 +502,7 @@ class NotificationReadAllView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        request.user.notifications.filter(read_at__isnull=True).update(read_at=timezone.now())
+        visible_notifications(request.user).filter(read_at__isnull=True).update(read_at=timezone.now())
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
